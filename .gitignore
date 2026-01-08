@@ -1,0 +1,78 @@
+# Eventique - Event Management System
+# CodeIgniter .gitignore
+
+.DS_Store
+
+# CodeIgniter cache and logs
+application/cache/*
+!application/cache/index.html
+!application/cache/.htaccess
+
+application/logs/*
+!application/logs/index.html
+!application/logs/.htaccess
+
+!application/*/.htaccess
+
+# User uploads (uncomment if you don't want to include uploads)
+# uploads/*
+# !uploads/index.html
+# !uploads/.htaccess
+
+# Environment files
+.env
+*.env
+
+# Composer
+composer.lock
+/vendor/
+
+# Database backups
+*.sql.backup
+*.sql.bak
+
+# IDE Files
+.vscode/
+.idea/*
+/nbproject/
+*.sublime-workspace
+*.sublime-project
+
+## Sublime Text cache files
+*.tmlanguage.cache
+*.tmPreferences.cache
+*.stTheme.cache
+
+# OS Files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.temp
+*.log
+
+# Test files
+/tests/tests/
+/tests/results/
+tests/mocks/database/ci_test.sqlite
+
+# User guide build files
+user_guide_src/build/*
+user_guide_src/cilexer/build/*
+user_guide_src/cilexer/dist/*
+user_guide_src/cilexer/pycilexer.egg-info/*
+
+# Node modules (if any)
+node_modules/
+# Setup and temporary files (not needed in repository)
+*.bat
+*.ps1
+*_GUIDE.md
+*_SETUP.md
+test_*.html
+pending.html
+QUICK_*.md
+EASY_*.bat
+install_*.ps1
+setup_*.bat

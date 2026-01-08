@@ -1,0 +1,10 @@
+This directory contains gallery images.
+For testing purposes, you can add sample images here:
+- sample_wedding.jpg
+- sample_birthday.jpg  
+- sample_corporate.jpg
+
+Or use placeholder image services like:
+https://via.placeholder.com/400x300/ff6b9d/ffffff?text=Wedding
+https://via.placeholder.com/400x300/38ef7d/ffffff?text=Birthday
+https://via.placeholder.com/400x300/3b82f6/ffffff?text=Corporate
