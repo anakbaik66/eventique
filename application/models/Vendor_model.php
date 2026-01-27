@@ -32,7 +32,7 @@ class Vendor_model extends CI_Model {
      * Get vendors by category
      */
     public function get_by_category($kategori) {
-        $this->db->where('kategori_layanan', $kategori);
+        $this->db->where('kategori', $kategori);
         $this->db->where('status_verifikasi', 'terverifikasi');
         return $this->db->get('vendor')->result();
     }
@@ -64,12 +64,12 @@ class Vendor_model extends CI_Model {
      * Get available vendors by budget (not already selected and within remaining budget)
      */
     public function get_available_by_budget($remaining_budget, $event_id) {
-        $this->db->select('vendor_id, nama_usaha, kategori_layanan, harga_minimal, alamat, kontak, deskripsi');
+        // Since harga_minimal doesn't exist in DB, we return all verified vendors not in event
+        $this->db->select('vendor_id, nama_usaha, kategori, alamat, no_hp, deskripsi');
         $this->db->from('vendor');
         $this->db->where('status_verifikasi', 'terverifikasi');
-        $this->db->where('harga_minimal <=', $remaining_budget);
         $this->db->where("vendor_id NOT IN (SELECT vendor_id FROM event_vendor WHERE event_id = $event_id)", NULL, FALSE);
-        $this->db->order_by('harga_minimal', 'ASC');
+        $this->db->order_by('nama_usaha', 'ASC');
         return $this->db->get()->result();
     }
 
@@ -79,19 +79,8 @@ class Vendor_model extends CI_Model {
     public function get_with_reviews($vendor_id) {
         $vendor = $this->get_by_id($vendor_id);
         if ($vendor) {
-            $this->db->select('rv.*, u.nama as reviewer_name');
-            $this->db->from('review_vendor rv');
-            $this->db->join('user u', 'rv.user_id = u.user_id');
-            $this->db->where('rv.vendor_id', $vendor_id);
-            $this->db->order_by('rv.tanggal_review', 'DESC');
-            $vendor->reviews = $this->db->get()->result();
-            
-            // Calculate average rating
-            $this->db->select_avg('rating');
-            $this->db->from('review_vendor');
-            $this->db->where('vendor_id', $vendor_id);
-            $avg = $this->db->get()->row();
-            $vendor->avg_rating = $avg ? round($avg->rating, 1) : 0;
+            $vendor->reviews = array();
+            $vendor->avg_rating = 0;
         }
         return $vendor;
     }
@@ -107,7 +96,7 @@ class Vendor_model extends CI_Model {
      * Get events assigned to a vendor
      */
     public function get_events($vendor_id) {
-        $this->db->select('e.event_id, e.nama_event, e.tanggal_event, e.lokasi_event, e.status_event, e.total_anggaran, e.deskripsi_event, ev.peran_vendor');
+        $this->db->select('e.event_id, e.nama_event, e.tanggal_event, e.lokasi_event, e.status, e.budget_total, e.deskripsi, ev.peran_vendor');
         $this->db->from('event_vendor ev');
         $this->db->join('event e', 'ev.event_id = e.event_id');
         $this->db->where('ev.vendor_id', $vendor_id);

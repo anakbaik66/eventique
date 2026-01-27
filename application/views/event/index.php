@@ -13,8 +13,14 @@
     <?= form_open('event/create'); ?>
         <div class="row">
             <div class="col-md-4 mb-3">
-                <label class="form-label">Nama Event <span class="text-danger">*</span></label>
-                <input type="text" name="nama_event" class="form-control" placeholder="Masukkan nama event" required>
+                <label class="form-label">Jenis Event <span class="text-danger">*</span></label>
+                <select name="nama_event" class="form-select" required>
+                    <option value="">-- Pilih Jenis Event --</option>
+                    <option value="Ulang Tahun">Ulang Tahun</option>
+                    <option value="Lamaran">Lamaran</option>
+                    <option value="Bridal Shower">Bridal Shower</option>
+                    <option value="Gathering (Kecil)">Gathering (Kecil)</option>
+                </select>
             </div>
             <div class="col-md-3 mb-3">
                 <label class="form-label">Tanggal Event <span class="text-danger">*</span></label>

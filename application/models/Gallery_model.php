@@ -8,17 +8,13 @@ class Gallery_model extends CI_Model {
     }
 
     /**
-     * Get approved gallery items with optional filters
+     * Get all gallery items with optional filters
      */
     public function get_approved($kategori = null, $search = null) {
         $this->db->select('g.*, u.nama as uploader_name');
         $this->db->from('gallery g');
         $this->db->join('user u', 'g.user_id = u.user_id', 'left');
-        $this->db->where('g.status_verifikasi', 'disetujui');
-        
-        if (!empty($kategori)) {
-            $this->db->where('g.kategori', $kategori);
-        }
+        // No status filter, no kategori filter - non-payment platform shows all gallery items
         
         if (!empty($search)) {
             $this->db->group_start();
@@ -32,13 +28,13 @@ class Gallery_model extends CI_Model {
     }
 
     /**
-     * Get gallery items by status
+     * Get all gallery items (no status filtering in non-payment platform)
      */
     public function get_by_status($status) {
         $this->db->select('g.*, u.nama as uploader_name');
         $this->db->from('gallery g');
         $this->db->join('user u', 'g.user_id = u.user_id', 'left');
-        $this->db->where('g.status_verifikasi', $status);
+        // Status parameter ignored - non-payment shows all items
         $this->db->order_by('g.gallery_id', 'DESC');
         return $this->db->get()->result();
     }
@@ -52,8 +48,8 @@ class Gallery_model extends CI_Model {
         $this->db->join('gallery g', 'gf.gallery_id = g.gallery_id');
         $this->db->join('user u', 'g.user_id = u.user_id', 'left');
         $this->db->where('gf.user_id', $user_id);
-        $this->db->where('g.status_verifikasi', 'disetujui');
-        $this->db->order_by('gf.tanggal_simpan', 'DESC');
+        // No status filter - non-payment platform
+        $this->db->order_by('gf.tanggal_ditambahkan', 'DESC');
         return $this->db->get()->result();
     }
 
@@ -73,7 +69,7 @@ class Gallery_model extends CI_Model {
         $data = array(
             'user_id' => $user_id,
             'gallery_id' => $gallery_id,
-            'tanggal_simpan' => date('Y-m-d H:i:s')
+            'tanggal_ditambahkan' => date('Y-m-d H:i:s')
         );
         return $this->db->insert('gallery_favorites', $data);
     }
@@ -95,31 +91,20 @@ class Gallery_model extends CI_Model {
     }
 
     /**
-     * Update gallery status
+     * Update gallery (status update removed - non-payment platform)
      */
     public function update_status($gallery_id, $status) {
-        $this->db->where('gallery_id', $gallery_id);
-        return $this->db->update('gallery', array('status_verifikasi' => $status));
+        // No-op: status_verifikasi column doesn't exist in non-payment platform
+        return true;
     }
 
     /**
-     * Get gallery categories
+     * Get gallery categories (not used - non-payment platform)
      */
     public function get_categories() {
-        $this->db->select('kategori');
-        $this->db->from('gallery');
-        $this->db->where('status_verifikasi', 'disetujui');
-        $this->db->where('kategori IS NOT NULL');
-        $this->db->group_by('kategori');
-        $this->db->order_by('kategori', 'ASC');
-        $result = $this->db->get()->result();
-        
-        $categories = array();
-        foreach ($result as $row) {
-            $categories[] = $row->kategori;
-        }
-        
-        return $categories;
+        // kategori column doesn't exist in gallery table
+        // Non-payment platform gallery is for event photos only, no categorization
+        return array();
     }
 
     /**

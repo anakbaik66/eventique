@@ -14,8 +14,17 @@ class Dashboard extends CI_Controller {
      * Dashboard index - Route to role-specific dashboards
      */
     public function index() {
-        $role = get_user_data('peran');
         $user_id = get_user_id();
+        
+        // Always sync role from DB to Session to handle immediate role changes (like after vendor verification)
+        $this->load->model('User_model');
+        $user_db = $this->User_model->get_by_id($user_id);
+        if ($user_db && $user_db->peran != $this->session->userdata('peran')) {
+            $this->session->set_userdata('peran', $user_db->peran);
+            $role = $user_db->peran;
+        } else {
+            $role = get_user_data('peran');
+        }
         
         // Redirect based on role
         if ($role == 'admin') {

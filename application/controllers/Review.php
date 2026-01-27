@@ -1,15 +1,96 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
+/**
+ * Review Controller
+ * DEPRECATED - Non-Payment Revision (27 Januari 2026)
+ * 
+ * Review system removed in non-payment platform revision.
+ * Vendor work is not tracked or managed by system anymore.
+ * Eventique is a planning tool, not a service delivery platform.
+ * 
+ * All methods in this controller now redirect to dashboard.
+ */
 class Review extends CI_Controller {
 
     public function __construct() {
         parent::__construct();
         require_login();
-        $this->load->model('Review_model');
-        $this->load->model('Vendor_model');
-        $this->load->model('Vendor_request_model');
+        // Models removed - not needed for deprecated functionality
     }
+
+    /**
+     * Placeholder for all review methods
+     * Redirect with informative message
+     */
+    private function redirect_deprecated() {
+        $this->session->set_flashdata('info', 'Sistem review vendor telah dihapus. Eventique adalah platform perencanaan event, bukan platform pengelolaan jasa vendor.');
+        redirect('dashboard');
+    }
+
+    /**
+     * Customer - Create review for vendor (DEPRECATED)
+     */
+    public function create() {
+        $this->redirect_deprecated();
+    }
+
+    /**
+     * Customer - View my reviews (DEPRECATED)
+     */
+    public function my_reviews() {
+        $this->redirect_deprecated();
+    }
+
+    /**
+     * Vendor - View reviews (DEPRECATED)
+     */
+    public function vendor_reviews() {
+        $this->redirect_deprecated();
+    }
+
+    /**
+     * Admin - Manage reviews (DEPRECATED)
+     */
+    public function admin_reviews() {
+        $this->redirect_deprecated();
+    }
+
+    /**
+     * Get review form (AJAX - DEPRECATED)
+     */
+    public function form() {
+        $this->redirect_deprecated();
+    }
+
+    /**
+     * Get review details (AJAX - DEPRECATED)
+     */
+    public function detail() {
+        $this->redirect_deprecated();
+    }
+
+    /**
+     * Delete review (DEPRECATED)
+     */
+    public function delete() {
+        $this->redirect_deprecated();
+    }
+
+    /**
+     * Update review (DEPRECATED)
+     */
+    public function update() {
+        $this->redirect_deprecated();
+    }
+
+    /**
+     * Get reviews for vendor (AJAX - DEPRECATED)
+     */
+    public function get_vendor_reviews() {
+        $this->redirect_deprecated();
+    }
+}
 
     /**
      * Customer - Create review for vendor

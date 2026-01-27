@@ -7,8 +7,6 @@ class Vendor_dashboard extends CI_Controller {
         parent::__construct();
         require_login();
         $this->load->model('Vendor_model');
-        $this->load->model('Vendor_request_model');
-        $this->load->model('Review_model');
         $this->load->model('Event_model');
     }
 
@@ -32,17 +30,15 @@ class Vendor_dashboard extends CI_Controller {
             return;
         }
 
-        // Get vendor statistics
-        $request_stats = $this->Vendor_request_model->get_stats($vendor->vendor_id);
-        $review_stats = $this->Review_model->get_vendor_stats($vendor->vendor_id);
+        // Vendor statistics - requests and reviews feature removed
+        $request_stats = array('total' => 0, 'pending' => 0, 'approved' => 0, 'completed' => 0);
+        $review_stats = array('total_reviews' => 0, 'avg_rating' => 0, 'rating_1' => 0, 'rating_2' => 0, 'rating_3' => 0, 'rating_4' => 0, 'rating_5' => 0);
         
-        // Get recent requests
-        $recent_requests = $this->Vendor_request_model->get_by_vendor($vendor->vendor_id);
-        $recent_requests = array_slice($recent_requests, 0, 5); // Latest 5 requests
+        // Get recent requests - feature removed
+        $recent_requests = array();
         
-        // Get recent reviews
-        $recent_reviews = $this->Review_model->get_by_vendor($vendor->vendor_id);
-        $recent_reviews = array_slice($recent_reviews, 0, 5); // Latest 5 reviews
+        // Get recent reviews - feature removed
+        $recent_reviews = array();
         
         // Get assigned events
         $assigned_events = $this->Vendor_model->get_events($vendor->vendor_id);
@@ -86,36 +82,36 @@ class Vendor_dashboard extends CI_Controller {
 
         if ($this->input->method() == 'post') {
             $this->form_validation->set_rules('nama_usaha', 'Nama Usaha', 'required');
-            $this->form_validation->set_rules('kontak', 'Kontak', 'required');
+            $this->form_validation->set_rules('no_hp', 'No HP', 'required');
 
             if ($this->form_validation->run() == TRUE) {
-                $whatsapp = $this->input->post('whatsapp');
-                $kontak = $this->input->post('kontak');
+                $no_whatsapp = $this->input->post('no_whatsapp');
+                $no_hp = $this->input->post('no_hp');
                 
-                // If WhatsApp is empty, use contact number
-                if (empty($whatsapp) && !empty($kontak)) {
-                    $whatsapp = $kontak;
+                // If WhatsApp is empty, use HP number
+                if (empty($no_whatsapp) && !empty($no_hp)) {
+                    $no_whatsapp = $no_hp;
                 }
                 
                 // Clean up WhatsApp number format
-                if (!empty($whatsapp)) {
+                if (!empty($no_whatsapp)) {
                     // Remove spaces, dashes, parentheses
-                    $whatsapp = preg_replace('/[\s\-\(\)\+]/', '', $whatsapp);
+                    $no_whatsapp = preg_replace('/[\s\-\(\)\+]/', '', $no_whatsapp);
                     
                     // Convert 0xxx to 62xxx for Indonesian numbers
-                    if (substr($whatsapp, 0, 1) === '0' && strlen($whatsapp) >= 10) {
-                        $whatsapp = '62' . substr($whatsapp, 1);
+                    if (substr($no_whatsapp, 0, 1) === '0' && strlen($no_whatsapp) >= 10) {
+                        $no_whatsapp = '62' . substr($no_whatsapp, 1);
                     }
                 }
                 
                 $data = array(
                     'nama_usaha' => $this->input->post('nama_usaha'),
-                    'kategori_layanan' => $this->input->post('kategori_layanan'),
+                    'kategori' => $this->input->post('kategori'),
                     'deskripsi' => $this->input->post('deskripsi'),
-                    'harga_minimal' => $this->input->post('harga_minimal') ?: 0,
                     'alamat' => $this->input->post('alamat'),
-                    'kontak' => $kontak,
-                    'whatsapp' => $whatsapp
+                    'no_hp' => $no_hp,
+                    'no_whatsapp' => $no_whatsapp,
+                    'email' => $this->input->post('email')
                 );
 
                 if ($this->Vendor_model->update($vendor->vendor_id, $data)) {
@@ -159,22 +155,14 @@ class Vendor_dashboard extends CI_Controller {
             return;
         }
 
-        // Get detailed analytics
-        $request_stats = $this->Vendor_request_model->get_stats($vendor->vendor_id);
-        $review_stats = $this->Review_model->get_vendor_stats($vendor->vendor_id);
+        // Get detailed analytics - requests feature removed
+        // Get detailed analytics - requests and reviews feature removed
+        $request_stats = array('total' => 0, 'pending' => 0, 'approved' => 0, 'completed' => 0);
+        $review_stats = array('total_reviews' => 0, 'avg_rating' => 0, 'rating_1' => 0, 'rating_2' => 0, 'rating_3' => 0, 'rating_4' => 0, 'rating_5' => 0);
         
-        // Get monthly request trends (last 6 months)
+        // NOTE: Vendor requests removed in non-payment revision
+        // Monthly request trends no longer applicable
         $monthly_requests = array();
-        for ($i = 5; $i >= 0; $i--) {
-            $month = date('Y-m', strtotime("-$i months"));
-            $this->db->where('vendor_id', $vendor->vendor_id);
-            $this->db->where('DATE_FORMAT(tanggal_request, "%Y-%m")', $month);
-            $count = $this->db->count_all_results('vendor_requests');
-            $monthly_requests[] = array(
-                'month' => date('M Y', strtotime("-$i months")),
-                'count' => $count
-            );
-        }
 
         $data = array(
             'title' => 'Analytics Vendor - Eventique',

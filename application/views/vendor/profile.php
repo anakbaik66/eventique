@@ -20,35 +20,31 @@
             </div>
             
             <div class="col-md-6 mb-3">
-                <label for="kategori_layanan" class="form-label">Kategori Layanan</label>
-                <select class="form-select" id="kategori_layanan" name="kategori_layanan">
+                <select class="form-select" id="kategori" name="kategori">
                     <option value="">Pilih Kategori</option>
-                    <option value="Fotografi" <?= $vendor->kategori_layanan == 'Fotografi' ? 'selected' : ''; ?>>Fotografi</option>
-                    <option value="Videografi" <?= $vendor->kategori_layanan == 'Videografi' ? 'selected' : ''; ?>>Videografi</option>
-                    <option value="Dekorasi" <?= $vendor->kategori_layanan == 'Dekorasi' ? 'selected' : ''; ?>>Dekorasi</option>
-                    <option value="Catering" <?= $vendor->kategori_layanan == 'Catering' ? 'selected' : ''; ?>>Catering</option>
-                    <option value="Entertainment" <?= $vendor->kategori_layanan == 'Entertainment' ? 'selected' : ''; ?>>Entertainment</option>
-                    <option value="Wedding Organizer" <?= $vendor->kategori_layanan == 'Wedding Organizer' ? 'selected' : ''; ?>>Wedding Organizer</option>
-                    <option value="Sound System" <?= $vendor->kategori_layanan == 'Sound System' ? 'selected' : ''; ?>>Sound System</option>
-                    <option value="Lainnya" <?= $vendor->kategori_layanan == 'Lainnya' ? 'selected' : ''; ?>>Lainnya</option>
+                    <option value="Fotografi" <?= $vendor->kategori == 'Fotografi' ? 'selected' : ''; ?>>Fotografi</option>
+                    <option value="Videografi" <?= $vendor->kategori == 'Videografi' ? 'selected' : ''; ?>>Videografi</option>
+                    <option value="Dekorasi" <?= $vendor->kategori == 'Dekorasi' ? 'selected' : ''; ?>>Dekorasi</option>
+                    <option value="Catering" <?= $vendor->kategori == 'Catering' ? 'selected' : ''; ?>>Catering</option>
+                    <option value="Entertainment" <?= $vendor->kategori == 'Entertainment' ? 'selected' : ''; ?>>Entertainment</option>
+                    <option value="Wedding Organizer" <?= $vendor->kategori == 'Wedding Organizer' ? 'selected' : ''; ?>>Wedding Organizer</option>
+                    <option value="Sound System" <?= $vendor->kategori == 'Sound System' ? 'selected' : ''; ?>>Sound System</option>
+                    <option value="Lainnya" <?= $vendor->kategori == 'Lainnya' ? 'selected' : ''; ?>>Lainnya</option>
                 </select>
             </div>
         </div>
         
         <div class="row">
             <div class="col-md-6 mb-3">
-                <label for="kontak" class="form-label">Kontak</label>
-                <input type="text" class="form-control" id="kontak" name="kontak" 
-                       value="<?= htmlspecialchars($vendor->kontak); ?>" placeholder="08xxxxxxxxxx">
+                <label for="no_hp" class="form-label">No HP</label>
+                <input type="text" class="form-control" id="no_hp" name="no_hp" 
+                       value="<?= htmlspecialchars($vendor->no_hp); ?>" placeholder="08xxxxxxxxxx">
             </div>
             
             <div class="col-md-6 mb-3">
-                <label for="harga_minimal" class="form-label">Harga Minimal</label>
-                <div class="input-group">
-                    <span class="input-group-text">Rp</span>
-                    <input type="number" class="form-control" id="harga_minimal" name="harga_minimal" 
-                           value="<?= $vendor->harga_minimal; ?>" min="0">
-                </div>
+                <label for="no_whatsapp" class="form-label">No WhatsApp</label>
+                <input type="text" class="form-control" id="no_whatsapp" name="no_whatsapp" 
+                       value="<?= htmlspecialchars($vendor->no_whatsapp ?? ''); ?>" placeholder="08xxxxxxxxxx">
             </div>
         </div>
         

@@ -37,187 +37,26 @@ class Vendor extends CI_Controller {
             $vendor_list = $this->Vendor_model->get_verified();
         }
 
+        // Get vendors already chosen by this user (linked to their events)
+        $chosen_vendors = $this->db->select('vendor_id')
+                                   ->from('event_vendor ev')
+                                   ->join('event e', 'ev.event_id = e.event_id')
+                                   ->where('e.user_id', $user_id)
+                                   ->get()->result();
+        $chosen_vendor_ids = array_column($chosen_vendors, 'vendor_id');
+
         $data = array(
-            'title' => 'Cari Vendor - Eventique',
+            'title' => 'Vendor - Eventique',
             'user' => get_user_data(),
             'vendors' => $vendors_for_select,
             'vendor_list' => $vendor_list,
             'events' => $this->Event_model->get_by_user($user_id),
-            'selected_kategori' => $kategori
+            'selected_kategori' => $kategori,
+            'chosen_vendor_ids' => $chosen_vendor_ids
         );
         
         $this->load->view('templates/header', $data);
         $this->load->view('vendor/index', $data);
-        $this->load->view('templates/footer');
-    }
-
-    /**
-     * View events assigned to the current vendor
-     */
-    public function my_events() {
-        $role = get_user_data('peran');
-        if ($role != 'vendor' && $role != 'admin') {
-            $this->session->set_flashdata('error', 'Akses ditolak');
-            redirect('dashboard');
-            return;
-        }
-
-        $user_id = get_user_id();
-        $vendor = $this->Vendor_model->get_by_user($user_id);
-        if (!$vendor) {
-            $this->session->set_flashdata('error', 'Profil vendor tidak ditemukan. Silakan lengkapi profil vendor Anda terlebih dahulu.');
-            redirect('vendor/apply');
-            return;
-        }
-
-        $events = $this->Vendor_model->get_events($vendor->vendor_id);
-
-        $data = array(
-            'title' => 'Tugas Vendor - Eventique',
-            'user' => get_user_data(),
-            'vendor' => $vendor,
-            'events' => $events
-        );
-
-        $this->load->view('templates/header', $data);
-        $this->load->view('vendor/my_events', $data);
-        $this->load->view('templates/footer');
-    }
-
-    /**
-     * Upload deliverable for an event (vendor only)
-     */
-    public function upload_deliverable($event_id = null) {
-        $role = get_user_data('peran');
-        if ($role != 'vendor' && $role != 'admin') {
-            $this->session->set_flashdata('error', 'Akses ditolak');
-            redirect('vendor/orders');
-            return;
-        }
-
-        $user_id = get_user_id();
-        $vendor = $this->Vendor_model->get_by_user($user_id);
-        if (!$vendor) {
-            $this->session->set_flashdata('error', 'Profil vendor tidak ditemukan');
-            redirect('vendor/apply');
-            return;
-        }
-
-        // Check if event exists and vendor is assigned to it
-        $this->load->model('Event_vendor_model');
-        $assignment = $this->Event_vendor_model->get_vendor_event($vendor->vendor_id, $event_id);
-        if (!$assignment) {
-            $this->session->set_flashdata('error', 'Anda tidak memiliki akses ke event ini');
-            redirect('vendor/orders');
-            return;
-        }
-
-        if ($this->input->method() == 'post') {
-            if (empty($_FILES['deliverable']['name']) || !$event_id) {
-                $this->session->set_flashdata('error', 'File atau event tidak disediakan');
-                redirect('vendor/orders');
-                return;
-            }
-
-            // Create upload directory
-            $uploadDir = FCPATH . 'uploads/vendor/' . $vendor->vendor_id . '/';
-            if (!is_dir($uploadDir)) {
-                if (!mkdir($uploadDir, 0755, true)) {
-                    $this->session->set_flashdata('error', 'Gagal membuat direktori upload');
-                    redirect('vendor/orders');
-                    return;
-                }
-            }
-
-            $orig = $_FILES['deliverable']['name'];
-            $safe = time() . '_' . preg_replace('/[^A-Za-z0-9._-]/', '_', $orig);
-            $target = $uploadDir . $safe;
-
-            // Validate file type (optional)
-            $allowed_types = array('jpg', 'jpeg', 'png', 'pdf', 'doc', 'docx', 'zip');
-            $file_ext = strtolower(pathinfo($orig, PATHINFO_EXTENSION));
-            
-            if (!in_array($file_ext, $allowed_types)) {
-                $this->session->set_flashdata('error', 'Tipe file tidak diizinkan. Gunakan: ' . implode(', ', $allowed_types));
-                redirect('vendor/upload_deliverable/' . $event_id);
-                return;
-            }
-
-            if (move_uploaded_file($_FILES['deliverable']['tmp_name'], $target)) {
-                // Since vendor_deliverable table doesn't exist, we'll store info in a simple way
-                // You can create the table later or use file system only
-                $this->session->set_flashdata('success', 'File berhasil diunggah ke: uploads/vendor/' . $vendor->vendor_id . '/' . $safe);
-            } else {
-                $this->session->set_flashdata('error', 'Gagal mengunggah file');
-            }
-
-            redirect('vendor/orders');
-            return;
-        }
-
-        // Get event details
-        $this->load->model('Event_model');
-        $event = $this->Event_model->get_by_id($event_id);
-
-        $data = array(
-            'title' => 'Unggah Deliverable - Eventique',
-            'user' => get_user_data(),
-            'vendor' => $vendor,
-            'event' => $event,
-            'event_id' => $event_id
-        );
-
-        $this->load->view('templates/header', $data);
-        $this->load->view('vendor/upload_deliverable', $data);
-        $this->load->view('templates/footer');
-    }
-
-    /**
-     * List deliverables for current vendor
-     */
-    public function deliverables() {
-        $role = get_user_data('peran');
-        if ($role != 'vendor' && $role != 'admin') {
-            $this->session->set_flashdata('error', 'Akses ditolak');
-            redirect('vendor/orders');
-            return;
-        }
-        
-        $user_id = get_user_id();
-        $vendor = $this->Vendor_model->get_by_user($user_id);
-        if (!$vendor) { 
-            $this->session->set_flashdata('error', 'Profil vendor tidak ditemukan'); 
-            redirect('vendor/apply'); 
-            return; 
-        }
-
-        // Since vendor_deliverable table doesn't exist, we'll scan the file system
-        $uploadDir = FCPATH . 'uploads/vendor/' . $vendor->vendor_id . '/';
-        $items = array();
-        
-        if (is_dir($uploadDir)) {
-            $files = scandir($uploadDir);
-            foreach ($files as $file) {
-                if ($file != '.' && $file != '..' && is_file($uploadDir . $file)) {
-                    $items[] = (object) array(
-                        'filename' => 'uploads/vendor/' . $vendor->vendor_id . '/' . $file,
-                        'original_name' => $file,
-                        'upload_date' => date('Y-m-d H:i:s', filemtime($uploadDir . $file)),
-                        'file_size' => filesize($uploadDir . $file)
-                    );
-                }
-            }
-        }
-
-        $data = array(
-            'title' => 'Deliverable Saya - Eventique', 
-            'user' => get_user_data(), 
-            'vendor' => $vendor, 
-            'items' => $items
-        );
-        
-        $this->load->view('templates/header', $data);
-        $this->load->view('vendor/deliverables', $data);
         $this->load->view('templates/footer');
     }
 
@@ -243,16 +82,15 @@ class Vendor extends CI_Controller {
             } elseif ($existing->status_verifikasi == 'ditolak') {
                 $this->session->set_flashdata('warning', 'Permohonan sebelumnya ditolak. Anda dapat mengajukan ulang dengan memperbaiki data.');
             } elseif ($existing->status_verifikasi == 'terverifikasi' && $role == 'vendor') {
-                // User is already verified vendor, redirect to their events
-                redirect('vendor/my_events');
+                // User is already verified vendor, redirect to their profile
+                redirect('vendor_dashboard/profile');
                 return;
             }
         }
 
         if ($this->input->method() == 'post') {
             $this->form_validation->set_rules('nama_usaha', 'Nama Usaha', 'required');
-            $this->form_validation->set_rules('kategori_layanan', 'Kategori Layanan', 'required');
-            $this->form_validation->set_rules('kontak', 'Kontak', 'required');
+            $this->form_validation->set_rules('kategori', 'Kategori', 'required');
 
             if ($this->form_validation->run() == TRUE) {
                 // Delete existing application if any
@@ -263,16 +101,17 @@ class Vendor extends CI_Controller {
                 $data = array(
                     'user_id' => $user_id,
                     'nama_usaha' => $this->input->post('nama_usaha'),
-                    'kategori_layanan' => $this->input->post('kategori_layanan'),
+                    'kategori' => $this->input->post('kategori'),
                     'deskripsi' => $this->input->post('deskripsi'),
-                    'harga_minimal' => $this->input->post('harga_minimal') ?: 0,
                     'alamat' => $this->input->post('alamat'),
-                    'kontak' => $this->input->post('kontak'),
+                    'no_hp' => $this->input->post('no_hp'),
+                    'no_whatsapp' => $this->input->post('no_whatsapp'),
+                    'email' => $this->input->post('email'),
                     'status_verifikasi' => 'menunggu'
                 );
 
                 if ($this->Vendor_model->create($data)) {
-                    $this->session->set_flashdata('success', 'Permohonan vendor berhasil dikirim! Tunggu verifikasi dari admin. Anda akan mendapat notifikasi melalui email.');
+                    $this->session->set_flashdata('success', 'Permohonan vendor berhasil dikirim! Tunggu verifikasi dari admin.');
                 } else {
                     $this->session->set_flashdata('error', 'Gagal mengirim permohonan');
                 }
@@ -336,8 +175,9 @@ class Vendor extends CI_Controller {
         }
 
         if ($this->Vendor_model->update($vendor_id, array('status_verifikasi' => 'terverifikasi'))) {
-            // If vendor has a linked user, promote them to role 'vendor'
+            // Promote linked user to role 'vendor'
             if (!empty($vendor->user_id)) {
+                $this->db->where('user_id', $vendor->user_id)->update('users', array('peran' => 'vendor'));
                 $this->db->where('user_id', $vendor->user_id)->update('user', array('peran' => 'vendor'));
             }
             $this->session->set_flashdata('success', 'Vendor disetujui');
@@ -382,11 +222,12 @@ class Vendor extends CI_Controller {
             if ($this->form_validation->run() == TRUE) {
                 $data = array(
                     'nama_usaha' => $this->input->post('nama_usaha'),
-                    'kategori_layanan' => $this->input->post('kategori_layanan'),
+                    'kategori' => $this->input->post('kategori'),
                     'deskripsi' => $this->input->post('deskripsi'),
-                    'harga_minimal' => $this->input->post('harga_minimal') ?: 0,
                     'alamat' => $this->input->post('alamat'),
-                    'kontak' => $this->input->post('kontak'),
+                    'no_hp' => $this->input->post('no_hp'),
+                    'no_whatsapp' => $this->input->post('no_whatsapp'),
+                    'email' => $this->input->post('email'),
                     'status_verifikasi' => 'terverifikasi'
                 );
 
@@ -404,7 +245,7 @@ class Vendor extends CI_Controller {
     }
 
     /**
-     * Add vendor to event
+     * Add vendor to event (WITH automatic budget deduction)
      */
     public function add_to_event() {
         if ($this->input->method() == 'post') {
@@ -414,12 +255,13 @@ class Vendor extends CI_Controller {
                 redirect('vendor');
                 return;
             }
+
             $event_id = $this->input->post('event_id');
             $vendor_id = $this->input->post('vendor_id');
             $peran_vendor = $this->input->post('peran_vendor');
 
             if (!$event_id || !$vendor_id) {
-                $this->session->set_flashdata('error', 'event_id dan vendor_id wajib diisi');
+                $this->session->set_flashdata('error', 'Pilih event dan vendor terlebih dahulu');
                 redirect('vendor');
                 return;
             }
@@ -431,6 +273,14 @@ class Vendor extends CI_Controller {
                 return;
             }
 
+            // Get vendor info for pricing
+            $vendor = $this->Vendor_model->get_by_id($vendor_id);
+            if (!$vendor) {
+                $this->session->set_flashdata('error', 'Vendor tidak ditemukan');
+                redirect('vendor');
+                return;
+            }
+
             $data = array(
                 'event_id' => $event_id,
                 'vendor_id' => $vendor_id,
@@ -438,7 +288,10 @@ class Vendor extends CI_Controller {
             );
 
             if ($this->Event_vendor_model->add_vendor($data)) {
-                $this->session->set_flashdata('success', 'Vendor berhasil ditambahkan ke event! Checklist otomatis telah dibuat.');
+                $this->session->set_flashdata('success', 
+                    "Vendor {$vendor->nama_usaha} berhasil ditambahkan ke event! " .
+                    "Vendor akan membantu dalam perencanaan event Anda."
+                );
             } else {
                 $this->session->set_flashdata('error', 'Gagal menambahkan vendor ke event');
             }
@@ -448,7 +301,7 @@ class Vendor extends CI_Controller {
     }
 
     /**
-     * Remove vendor from event
+     * Remove vendor from event (WITH budget adjustment)
      */
     public function remove_from_event($event_vendor_id) {
         $role = get_user_data('peran');
@@ -459,100 +312,12 @@ class Vendor extends CI_Controller {
         }
 
         if ($this->Event_vendor_model->remove($event_vendor_id)) {
-            $this->session->set_flashdata('success', 'Vendor berhasil dilepas dari event');
+            $this->session->set_flashdata('success', 'Vendor berhasil dilepas dari event.');
         } else {
             $this->session->set_flashdata('error', 'Gagal melepas vendor dari event');
         }
         
         redirect('vendor');
-    }
-
-    /**
-     * Vendor profile management
-     */
-    public function profile() {
-        $role = get_user_data('peran');
-        if ($role != 'vendor') {
-            $this->session->set_flashdata('error', 'Akses ditolak');
-            redirect('dashboard');
-            return;
-        }
-
-        $user_id = get_user_id();
-        $vendor = $this->Vendor_model->get_by_user($user_id);
-
-        if (!$vendor) {
-            $this->session->set_flashdata('error', 'Profil vendor tidak ditemukan. Silakan ajukan menjadi vendor terlebih dahulu.');
-            redirect('vendor/apply');
-            return;
-        }
-
-        if ($this->input->method() == 'post') {
-            $this->form_validation->set_rules('nama_usaha', 'Nama Usaha', 'required');
-
-            if ($this->form_validation->run() == TRUE) {
-                $data = array(
-                    'nama_usaha' => $this->input->post('nama_usaha'),
-                    'kategori_layanan' => $this->input->post('kategori_layanan'),
-                    'deskripsi' => $this->input->post('deskripsi'),
-                    'harga_minimal' => $this->input->post('harga_minimal') ?: 0,
-                    'alamat' => $this->input->post('alamat'),
-                    'kontak' => $this->input->post('kontak')
-                );
-
-                if ($this->Vendor_model->update($vendor->vendor_id, $data)) {
-                    $this->session->set_flashdata('success', 'Profil vendor berhasil diperbarui');
-                } else {
-                    $this->session->set_flashdata('error', 'Gagal memperbarui profil');
-                }
-                redirect('vendor/profile');
-                return;
-            }
-        }
-
-        $data = array(
-            'title' => 'Profil Vendor - Eventique',
-            'user' => get_user_data(),
-            'vendor' => $vendor
-        );
-
-        $this->load->view('templates/header', $data);
-        $this->load->view('vendor/profile', $data);
-        $this->load->view('templates/footer');
-    }
-
-    /**
-     * Vendor orders/bookings
-     */
-    public function orders() {
-        $role = get_user_data('peran');
-        if ($role != 'vendor') {
-            $this->session->set_flashdata('error', 'Akses ditolak');
-            redirect('dashboard');
-            return;
-        }
-
-        $user_id = get_user_id();
-        $vendor = $this->Vendor_model->get_by_user($user_id);
-        if (!$vendor) {
-            $this->session->set_flashdata('error', 'Profil vendor tidak ditemukan. Silakan ajukan menjadi vendor terlebih dahulu.');
-            redirect('vendor/apply');
-            return;
-        }
-
-        // Get events where this vendor is assigned
-        $orders = $this->Vendor_model->get_events($vendor->vendor_id);
-
-        $data = array(
-            'title' => 'Pesanan Vendor - Eventique',
-            'user' => get_user_data(),
-            'vendor' => $vendor,
-            'orders' => $orders
-        );
-
-        $this->load->view('templates/header', $data);
-        $this->load->view('vendor/orders', $data);
-        $this->load->view('templates/footer');
     }
 
     /**

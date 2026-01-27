@@ -754,13 +754,13 @@
                                     'Catering' => 'bi-cup-hot',
                                     'Dokumentasi' => 'bi-camera-video'
                                 );
-                                $icon = isset($icons[$vendor->kategori_layanan]) ? $icons[$vendor->kategori_layanan] : 'bi-shop';
+                                $icon = isset($icons[$vendor->kategori]) ? $icons[$vendor->kategori] : 'bi-shop';
                                 ?>
                                 <i class="bi <?= $icon; ?>"></i>
                             </div>
                             <h5><?= htmlspecialchars($vendor->nama_usaha); ?></h5>
-                            <p class="category"><?= $vendor->kategori_layanan ?: 'Vendor'; ?></p>
-                            <p class="price">Mulai Rp <?= number_format($vendor->harga_minimal, 0, ',', '.'); ?></p>
+                            <p class="category"><?= $vendor->kategori ?: 'Vendor'; ?></p>
+                            <p class="price">Hubungi untuk harga</p>
                         </div>
                     </div>
                 <?php endforeach; ?>

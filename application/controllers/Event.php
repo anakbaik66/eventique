@@ -263,10 +263,10 @@ class Event extends CI_Controller {
         if ($this->input->method() == 'post') {
             $data = array(
                 'event_id' => $this->input->post('event_id'),
-                'kategori_pengeluaran' => $this->input->post('kategori_pengeluaran'),
-                'detail_pengeluaran' => $this->input->post('detail_pengeluaran'),
+                'kategori' => $this->input->post('kategori_pengeluaran'),
+                'nama_item' => $this->input->post('detail_pengeluaran'),
                 'estimasi_biaya' => $this->input->post('estimasi_biaya') ?: 0,
-                'realisasi_biaya' => $this->input->post('realisasi_biaya') ?: 0
+                'biaya_aktual' => $this->input->post('realisasi_biaya') ?: 0
             );
 
             if ($this->Budget_model->create($data)) {

@@ -58,8 +58,9 @@
                             <input type="checkbox" id="selectAll" onchange="toggleSelectAll()">
                         </th>
                         <th>Nama Usaha</th>
+                        <th>Pemilik</th>
                         <th>Kategori</th>
-                        <th>Kontak</th>
+                        <th>No HP</th>
                         <th>Status</th>
                         <th>Aksi</th>
                     </tr>
@@ -81,11 +82,17 @@
                             </div>
                         </td>
                         <td>
-                            <span class="badge bg-secondary"><?= htmlspecialchars($vendor->kategori_layanan ?: 'Tidak ada'); ?></span>
+                            <div>
+                                <strong><?= htmlspecialchars($vendor->nama_pemilik ?: 'N/A'); ?></strong>
+                                <br><small class="text-muted"><?= htmlspecialchars($vendor->email_pemilik ?: '-'); ?></small>
+                            </div>
                         </td>
                         <td>
-                            <?php if (!empty($vendor->kontak)): ?>
-                                <i class="bi bi-telephone me-1"></i><?= htmlspecialchars($vendor->kontak); ?>
+                            <span class="badge bg-secondary"><?= htmlspecialchars($vendor->kategori ?: 'Tidak ada'); ?></span>
+                        </td>
+                        <td>
+                            <?php if (!empty($vendor->no_hp)): ?>
+                                <i class="bi bi-telephone me-1"></i><?= htmlspecialchars($vendor->no_hp); ?>
                             <?php else: ?>
                                 <span class="text-muted">-</span>
                             <?php endif; ?>
@@ -98,21 +105,32 @@
                                 case 'menunggu':
                                     $status_class = 'bg-warning';
                                     $status_icon = 'clock-history';
+                                    $status_text = 'Menunggu';
                                     break;
                                 case 'terverifikasi':
                                     $status_class = 'bg-success';
                                     $status_icon = 'check-circle';
+                                    $status_text = 'Terverifikasi';
                                     break;
                                 case 'ditolak':
                                     $status_class = 'bg-danger';
                                     $status_icon = 'x-circle';
+                                    $status_text = 'Ditolak';
+                                    break;
+                                default:
+                                    $status_class = 'bg-secondary';
+                                    $status_icon = 'question-circle';
+                                    $status_text = ucfirst($vendor->status_verifikasi ?: 'Pending');
                                     break;
                             }
                             ?>
                             <span class="badge <?= $status_class; ?>">
                                 <i class="bi bi-<?= $status_icon; ?> me-1"></i>
-                                <?= ucfirst($vendor->status_verifikasi); ?>
+                                <?= $status_text; ?>
                             </span>
+                            <?php if (isset($vendor->status) && $vendor->status == 'tidak_aktif'): ?>
+                                <br><span class="badge bg-dark mt-1" style="font-size: 0.7rem;">Non-Aktif</span>
+                            <?php endif; ?>
                         </td>
                         <td>
                             <div class="btn-group btn-group-sm">

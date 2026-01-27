@@ -69,10 +69,7 @@
                         <h6 class="gallery-title mb-2"><?= htmlspecialchars($gallery->judul); ?></h6>
                         
                         <div class="mb-2">
-                            <?php if (!empty($gallery->kategori)): ?>
-                                <span class="badge badge-gradient me-2"><?= htmlspecialchars($gallery->kategori); ?></span>
-                            <?php endif; ?>
-                            <span class="badge bg-secondary"><?= ucfirst($gallery->status_verifikasi); ?></span>
+                            <span class="badge bg-secondary">Aktif</span>
                         </div>
                         
                         <?php if (!empty($gallery->deskripsi)): ?>

@@ -212,8 +212,7 @@
             background: linear-gradient(135deg, #dc3545 0%, #f5576c 100%);
             color: white;
         }
-        }
-
+        
         .btn-primary-green {
             /* align green variant to pink primary so all primaries are pink */
             background: var(--primary-gradient);
@@ -409,22 +408,17 @@
                 </li>
                 <li class="nav-item">
                     <a class="nav-link <?= $this->uri->segment(1) == 'admin' && $this->uri->segment(2) == 'vendors' ? 'active' : ''; ?>" href="<?= base_url('admin/vendors'); ?>">
-                        <i class="bi bi-shop me-1"></i> Kelola Vendor
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link <?= $this->uri->segment(1) == 'vendor_request' && $this->uri->segment(2) == 'manage_requests' ? 'active' : ''; ?>" href="<?= base_url('vendor_request/manage_requests'); ?>">
-                        <i class="bi bi-clipboard-check me-1"></i> Kelola Request
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link <?= $this->uri->segment(1) == 'gallery' && $this->uri->segment(2) == 'manage' ? 'active' : ''; ?>" href="<?= base_url('gallery/manage'); ?>">
-                        <i class="bi bi-images me-1"></i> Kelola Gallery
+                        <i class="bi bi-shop me-1"></i> Master Vendor
                     </a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link <?= $this->uri->segment(1) == 'admin' && $this->uri->segment(2) == 'customers' ? 'active' : ''; ?>" href="<?= base_url('admin/customers'); ?>">
-                        <i class="bi bi-people me-1"></i> Kelola Customer
+                        <i class="bi bi-people me-1"></i> Data User
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link <?= $this->uri->segment(1) == 'gallery' && $this->uri->segment(2) == 'manage' ? 'active' : ''; ?>" href="<?= base_url('gallery/manage'); ?>">
+                        <i class="bi bi-images me-1"></i> Galeri Inspirasi
                     </a>
                 </li>
                 <?php endif; ?>
@@ -438,32 +432,22 @@
                 </li>
                 <li class="nav-item">
                     <a class="nav-link <?= $this->uri->segment(1) == 'event' ? 'active' : ''; ?>" href="<?= base_url('event'); ?>">
-                        <i class="bi bi-calendar-plus me-1"></i> Event Saya
+                        <i class="bi bi-calendar-plus me-1"></i> Perencanaan Event
                     </a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link <?= $this->uri->segment(1) == 'budget' ? 'active' : ''; ?>" href="<?= base_url('budget'); ?>">
-                        <i class="bi bi-wallet2 me-1"></i> Anggaran
+                        <i class="bi bi-wallet2 me-1"></i> Catatan Anggaran
                     </a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link <?= $this->uri->segment(1) == 'vendor' ? 'active' : ''; ?>" href="<?= base_url('vendor'); ?>">
-                        <i class="bi bi-shop me-1"></i> Cari Vendor
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link <?= $this->uri->segment(1) == 'vendor_request' ? 'active' : ''; ?>" href="<?= base_url('vendor_request/my_requests'); ?>">
-                        <i class="bi bi-send me-1"></i> Request Saya
+                        <i class="bi bi-shop me-1"></i> Vendor
                     </a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link <?= $this->uri->segment(1) == 'gallery' ? 'active' : ''; ?>" href="<?= base_url('gallery'); ?>">
-                        <i class="bi bi-images me-1"></i> Gallery Inspirasi
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link <?= $this->uri->segment(1) == 'review' ? 'active' : ''; ?>" href="<?= base_url('review/my_reviews'); ?>">
-                        <i class="bi bi-star me-1"></i> Review Saya
+                        <i class="bi bi-images me-1"></i> Inspirasi Dekorasi
                     </a>
                 </li>
                 <?php endif; ?>
@@ -472,27 +456,17 @@
                 <?php if ($role == 'vendor'): ?>
                 <li class="nav-item">
                     <a class="nav-link <?= $this->uri->segment(1) == 'vendor_dashboard' && ($this->uri->segment(2) == '' || $this->uri->segment(2) == 'index') ? 'active' : ''; ?>" href="<?= base_url('vendor_dashboard'); ?>">
-                        <i class="bi bi-speedometer2 me-1"></i> Dashboard
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link <?= $this->uri->segment(1) == 'vendor_request' && $this->uri->segment(2) == 'vendor_requests' ? 'active' : ''; ?>" href="<?= base_url('vendor_request/vendor_requests'); ?>">
-                        <i class="bi bi-inbox me-1"></i> Request Masuk
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link <?= $this->uri->segment(1) == 'gallery' ? 'active' : ''; ?>" href="<?= base_url('gallery'); ?>">
-                        <i class="bi bi-images me-1"></i> Gallery Inspirasi
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link <?= $this->uri->segment(1) == 'review' && $this->uri->segment(2) == 'vendor_reviews' ? 'active' : ''; ?>" href="<?= base_url('review/vendor_reviews'); ?>">
-                        <i class="bi bi-star me-1"></i> Review Saya
+                        <i class="bi bi-speedometer2 me-1"></i> Vendor
                     </a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link <?= $this->uri->segment(1) == 'vendor_dashboard' && $this->uri->segment(2) == 'profile' ? 'active' : ''; ?>" href="<?= base_url('vendor_dashboard/profile'); ?>">
-                        <i class="bi bi-person-gear me-1"></i> Profil
+                        <i class="bi bi-person-gear me-1"></i> Kelola Profil Usaha
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link <?= $this->uri->segment(1) == 'gallery' && $this->uri->segment(2) == 'upload' ? 'active' : ''; ?>" href="<?= base_url('gallery/upload'); ?>">
+                        <i class="bi bi-cloud-upload me-1"></i> Upload Portofolio
                     </a>
                 </li>
                 <?php endif; ?>
@@ -528,5 +502,19 @@
         <div class="alert alert-custom alert-danger-custom mb-4">
             <i class="bi bi-exclamation-triangle me-2"></i>
             <?= $this->session->flashdata('error'); ?>
+        </div>
+    <?php endif; ?>
+
+    <?php if ($this->session->flashdata('warning')): ?>
+        <div class="alert alert-warning mb-4">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            <?= $this->session->flashdata('warning'); ?>
+        </div>
+    <?php endif; ?>
+
+    <?php if ($this->session->flashdata('info')): ?>
+        <div class="alert alert-info mb-4">
+            <i class="bi bi-info-circle me-2"></i>
+            <?= $this->session->flashdata('info'); ?>
         </div>
     <?php endif; ?>

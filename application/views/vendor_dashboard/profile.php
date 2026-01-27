@@ -18,18 +18,18 @@
                         <input type="text" name="nama_usaha" class="form-control" value="<?= htmlspecialchars($vendor->nama_usaha); ?>" required>
                     </div>
                     <div class="col-md-6 mb-3">
-                        <label class="form-label">Kategori Layanan</label>
-                        <select name="kategori_layanan" class="form-select">
+                        <label class="form-label">Kategori</label>
+                        <select name="kategori" class="form-select">
                             <option value="">-- Pilih Kategori --</option>
-                            <option value="Dekorasi" <?= $vendor->kategori_layanan == 'Dekorasi' ? 'selected' : ''; ?>>Dekorasi</option>
-                            <option value="Catering" <?= $vendor->kategori_layanan == 'Catering' ? 'selected' : ''; ?>>Catering</option>
-                            <option value="Dokumentasi" <?= $vendor->kategori_layanan == 'Dokumentasi' ? 'selected' : ''; ?>>Dokumentasi</option>
-                            <option value="Entertainment" <?= $vendor->kategori_layanan == 'Entertainment' ? 'selected' : ''; ?>>Entertainment</option>
-                            <option value="Sound System" <?= $vendor->kategori_layanan == 'Sound System' ? 'selected' : ''; ?>>Sound System</option>
-                            <option value="Fotografi" <?= $vendor->kategori_layanan == 'Fotografi' ? 'selected' : ''; ?>>Fotografi</option>
-                            <option value="Videografi" <?= $vendor->kategori_layanan == 'Videografi' ? 'selected' : ''; ?>>Videografi</option>
-                            <option value="Wedding Organizer" <?= $vendor->kategori_layanan == 'Wedding Organizer' ? 'selected' : ''; ?>>Wedding Organizer</option>
-                            <option value="Lainnya" <?= $vendor->kategori_layanan == 'Lainnya' ? 'selected' : ''; ?>>Lainnya</option>
+                            <option value="Dekorasi" <?= $vendor->kategori == 'Dekorasi' ? 'selected' : ''; ?>>Dekorasi</option>
+                            <option value="Catering" <?= $vendor->kategori == 'Catering' ? 'selected' : ''; ?>>Catering</option>
+                            <option value="Dokumentasi" <?= $vendor->kategori == 'Dokumentasi' ? 'selected' : ''; ?>>Dokumentasi</option>
+                            <option value="Entertainment" <?= $vendor->kategori == 'Entertainment' ? 'selected' : ''; ?>>Entertainment</option>
+                            <option value="Sound System" <?= $vendor->kategori == 'Sound System' ? 'selected' : ''; ?>>Sound System</option>
+                            <option value="Fotografi" <?= $vendor->kategori == 'Fotografi' ? 'selected' : ''; ?>>Fotografi</option>
+                            <option value="Videografi" <?= $vendor->kategori == 'Videografi' ? 'selected' : ''; ?>>Videografi</option>
+                            <option value="Wedding Organizer" <?= $vendor->kategori == 'Wedding Organizer' ? 'selected' : ''; ?>>Wedding Organizer</option>
+                            <option value="Lainnya" <?= $vendor->kategori == 'Lainnya' ? 'selected' : ''; ?>>Lainnya</option>
                         </select>
                     </div>
                 </div>
@@ -41,24 +41,12 @@
                 
                 <div class="row">
                     <div class="col-md-6 mb-3">
-                        <label class="form-label">Harga Minimal (Rp)</label>
-                        <input type="number" name="harga_minimal" class="form-control" value="<?= $vendor->harga_minimal; ?>" placeholder="0">
-                        <small class="text-muted">Harga minimal untuk layanan Anda</small>
-                    </div>
-                    <div class="col-md-6 mb-3">
-                        <label class="form-label">Alamat</label>
-                        <input type="text" name="alamat" class="form-control" value="<?= htmlspecialchars($vendor->alamat); ?>" placeholder="Alamat lengkap">
-                    </div>
-                </div>
-                
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        <label class="form-label">Nomor Kontak <span class="text-danger">*</span></label>
-                        <input type="text" name="kontak" class="form-control" value="<?= htmlspecialchars($vendor->kontak); ?>" placeholder="08xxxxxxxxxx" required>
+                        <label class="form-label">No HP <span class="text-danger">*</span></label>
+                        <input type="text" name="no_hp" class="form-control" value="<?= htmlspecialchars($vendor->no_hp); ?>" placeholder="08xxxxxxxxxx" required>
                     </div>
                     <div class="col-md-6 mb-3">
                         <label class="form-label">WhatsApp</label>
-                        <input type="text" name="whatsapp" class="form-control" value="<?= htmlspecialchars($vendor->whatsapp); ?>" placeholder="628xxxxxxxxxx">
+                        <input type="text" name="no_whatsapp" class="form-control" value="<?= htmlspecialchars($vendor->no_whatsapp ?? ''); ?>" placeholder="628xxxxxxxxxx">
                         <small class="text-muted">Format: 628xxxxxxxxxx (tanpa +)</small>
                     </div>
                 </div>
@@ -102,8 +90,8 @@
                 <div class="info-item mb-3">
                     <label class="info-label">Kategori</label>
                     <div class="info-value">
-                        <?php if ($vendor->kategori_layanan): ?>
-                            <span class="badge badge-gradient"><?= htmlspecialchars($vendor->kategori_layanan); ?></span>
+                        <?php if (!empty($vendor->kategori)): ?>
+                            <span class="badge badge-gradient"><?= htmlspecialchars($vendor->kategori); ?></span>
                         <?php else: ?>
                             <span class="text-muted">Belum diset</span>
                         <?php endif; ?>
@@ -111,21 +99,16 @@
                 </div>
                 
                 <div class="info-item mb-3">
-                    <label class="info-label">Harga Minimal</label>
-                    <div class="info-value">Rp <?= number_format($vendor->harga_minimal, 0, ',', '.'); ?></div>
-                </div>
-                
-                <div class="info-item mb-3">
                     <label class="info-label">Kontak</label>
-                    <div class="info-value"><?= htmlspecialchars($vendor->kontak ?: 'Belum diset'); ?></div>
+                    <div class="info-value"><?= htmlspecialchars($vendor->no_hp ?: 'Belum diset'); ?></div>
                 </div>
                 
                 <div class="info-item mb-3">
                     <label class="info-label">WhatsApp</label>
                     <div class="info-value">
-                        <?php if ($vendor->whatsapp): ?>
-                            <a href="https://wa.me/<?= $vendor->whatsapp; ?>" target="_blank" class="text-success">
-                                <i class="bi bi-whatsapp me-1"></i><?= htmlspecialchars($vendor->whatsapp); ?>
+                        <?php if (!empty($vendor->no_whatsapp)): ?>
+                            <a href="https://wa.me/<?= preg_replace('/[^0-9]/', '', $vendor->no_whatsapp); ?>" target="_blank" class="text-success">
+                                <i class="bi bi-whatsapp me-1"></i><?= htmlspecialchars($vendor->no_whatsapp); ?>
                             </a>
                         <?php else: ?>
                             <span class="text-muted">Belum diset</span>
@@ -157,18 +140,7 @@
             <h6 class="mb-3"><i class="bi bi-graph-up me-2"></i>Statistik Cepat</h6>
             
             <div class="quick-stats">
-                <div class="stat-row mb-2">
-                    <span class="stat-label">Request Masuk</span>
-                    <span class="stat-value">
-                        <a href="<?= base_url('vendor_request/vendor_requests'); ?>" class="text-primary">Lihat</a>
-                    </span>
-                </div>
-                <div class="stat-row mb-2">
-                    <span class="stat-label">Review Diterima</span>
-                    <span class="stat-value">
-                        <a href="<?= base_url('review/vendor_reviews'); ?>" class="text-primary">Lihat</a>
-                    </span>
-                </div>
+                <!-- Request Masuk and Review Diterima removed - Non-payment revision -->
                 <div class="stat-row mb-2">
                     <span class="stat-label">Gallery Upload</span>
                     <span class="stat-value">

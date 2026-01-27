@@ -34,20 +34,27 @@
                 ?>
                 <span class="badge <?= $status_class; ?>">
                     <i class="bi bi-<?= $status_icon; ?> me-1"></i>
-                    <?= ucfirst($vendor->status_verifikasi); ?>
+                    <?= ucfirst(str_replace('_', ' ', $vendor->status_verifikasi)); ?>
                 </span>
             </div>
             
             <div class="vendor-info">
                 <div class="info-item mb-3">
                     <strong><i class="bi bi-tag me-2"></i>Kategori:</strong>
-                    <span class="badge bg-secondary ms-2"><?= htmlspecialchars($vendor->kategori_layanan ?: 'Tidak ada'); ?></span>
+                    <span class="badge bg-secondary ms-2"><?= htmlspecialchars($vendor->kategori ?: 'Tidak ada'); ?></span>
                 </div>
                 
-                <?php if (!empty($vendor->kontak)): ?>
+                <?php if (!empty($vendor->no_hp)): ?>
                 <div class="info-item mb-3">
-                    <strong><i class="bi bi-telephone me-2"></i>Kontak:</strong>
-                    <?= htmlspecialchars($vendor->kontak); ?>
+                    <strong><i class="bi bi-telephone me-2"></i>No HP:</strong>
+                    <?= htmlspecialchars($vendor->no_hp); ?>
+                </div>
+                <?php endif; ?>
+                
+                <?php if (!empty($vendor->no_whatsapp)): ?>
+                <div class="info-item mb-3">
+                    <strong><i class="bi bi-chat-dots me-2"></i>WhatsApp:</strong>
+                    <?= htmlspecialchars($vendor->no_whatsapp); ?>
                 </div>
                 <?php endif; ?>
                 
@@ -57,11 +64,6 @@
                     <?= htmlspecialchars($vendor->alamat); ?>
                 </div>
                 <?php endif; ?>
-                
-                <div class="info-item mb-3">
-                    <strong><i class="bi bi-currency-dollar me-2"></i>Harga Minimal:</strong>
-                    Rp <?= number_format($vendor->harga_minimal, 0, ',', '.'); ?>
-                </div>
                 
                 <?php if (!empty($vendor->deskripsi)): ?>
                 <div class="info-item">
@@ -94,6 +96,32 @@
                     </a>
                 </div>
             <?php endif; ?>
+
+
+            <!-- Reject Modal -->
+            <div class="modal fade" id="rejectModal" tabindex="-1">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Tolak Aplikasi Vendor</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <form method="POST" action="<?= base_url('admin/reject_vendor/' . $vendor->vendor_id); ?>">
+                            <div class="modal-body">
+                                <div class="mb-3">
+                                    <label class="form-label">Alasan Penolakan (opsional)</label>
+                                    <textarea name="reason" class="form-control" rows="3" 
+                                              placeholder="Jelaskan alasan penolakan..."></textarea>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                                <button type="submit" class="btn btn-danger">Tolak Vendor</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
             
             <div class="d-grid gap-2 mb-3">
                 <a href="<?= base_url('admin/delete_vendor/' . $vendor->vendor_id); ?>" 
@@ -169,14 +197,15 @@
                     <td>
                         <?php
                         $event_status_class = '';
-                        switch ($event->status_event) {
-                            case 'draft': $event_status_class = 'bg-secondary'; break;
-                            case 'aktif': $event_status_class = 'bg-primary'; break;
-                            case 'selesai': $event_status_class = 'bg-success'; break;
+                        switch ($event->status) {
+                            case 'planning': $event_status_class = 'bg-secondary'; break;
+                            case 'in_progress': $event_status_class = 'bg-primary'; break;
+                            case 'completed': $event_status_class = 'bg-success'; break;
+                            case 'cancelled': $event_status_class = 'bg-danger'; break;
                         }
                         ?>
                         <span class="badge <?= $event_status_class; ?>">
-                            <?= ucfirst($event->status_event); ?>
+                            <?= ucfirst(str_replace('_', ' ', $event->status)); ?>
                         </span>
                     </td>
                 </tr>

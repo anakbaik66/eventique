@@ -24,11 +24,18 @@ class Admin extends CI_Controller {
      * Admin Dashboard
      */
     public function index() {
-        // Get statistics
+        // Get statistics using standardized status values
         $pending_vendors = $this->db->where('status_verifikasi', 'menunggu')->count_all_results('vendor');
         $total_vendors = $this->db->where('status_verifikasi', 'terverifikasi')->count_all_results('vendor');
         $rejected_vendors = $this->db->where('status_verifikasi', 'ditolak')->count_all_results('vendor');
-        $total_customers = $this->db->where('peran', 'user')->count_all_results('user');
+        
+        $this->db->where('peran', 'user');
+        $total_customers = $this->db->count_all_results('users'); // Check 'users' table first
+        if ($total_customers == 0) {
+            $this->db->where('peran', 'user');
+            $total_customers = $this->db->count_all_results('user');
+        }
+        
         $total_events = $this->db->count_all_results('event');
 
         // Get vendors with issues (no events for long time, etc.)
@@ -62,15 +69,19 @@ class Admin extends CI_Controller {
     public function vendors() {
         $status = $this->input->get('status') ?: 'all';
         
+        $this->db->select('v.*, u.nama as nama_pemilik, u.email as email_pemilik');
+        $this->db->from('vendor v');
+        $this->db->join('users u', 'v.user_id = u.user_id', 'left');
+        
         if ($status == 'pending') {
-            $this->db->where('status_verifikasi', 'menunggu');
+            $this->db->where('v.status_verifikasi', 'menunggu');
         } elseif ($status == 'verified') {
-            $this->db->where('status_verifikasi', 'terverifikasi');
+            $this->db->where('v.status_verifikasi', 'terverifikasi');
         } elseif ($status == 'rejected') {
-            $this->db->where('status_verifikasi', 'ditolak');
+            $this->db->where('v.status_verifikasi', 'ditolak');
         }
         
-        $vendors = $this->db->get('vendor')->result();
+        $vendors = $this->db->get()->result();
 
         $data = array(
             'title' => 'Kelola Vendor - Admin',
@@ -88,8 +99,15 @@ class Admin extends CI_Controller {
      * Manage Customers
      */
     public function customers() {
+        $this->db->select('*, tanggal_terdaftar as tanggal_daftar');
         $this->db->where('peran', 'user');
-        $customers = $this->db->get('user')->result();
+        $customers = $this->db->get('users')->result();
+        
+        if (empty($customers)) {
+            $this->db->select('*, tanggal_terdaftar as tanggal_daftar');
+            $this->db->where('peran', 'user');
+            $customers = $this->db->get('user')->result();
+        }
 
         $data = array(
             'title' => 'Kelola Customer - Admin',
@@ -116,6 +134,9 @@ class Admin extends CI_Controller {
         if ($this->Vendor_model->update($vendor_id, array('status_verifikasi' => 'terverifikasi'))) {
             // Update user role to vendor if linked
             if (!empty($vendor->user_id)) {
+                // Update 'users' table (primary)
+                $this->db->where('user_id', $vendor->user_id)->update('users', array('peran' => 'vendor'));
+                // Update 'user' table (fallback/legacy)
                 $this->db->where('user_id', $vendor->user_id)->update('user', array('peran' => 'vendor'));
             }
             $this->session->set_flashdata('success', 'Vendor berhasil diverifikasi');
@@ -165,6 +186,8 @@ class Admin extends CI_Controller {
         $this->load->view('templates/footer');
     }
 
+
+
     /**
      * Safely delete vendor and related data
      */
@@ -194,11 +217,8 @@ class Admin extends CI_Controller {
             $this->db->where('vendor_id', $vendor_id);
             $this->db->delete('event_vendor');
 
-            // Remove vendor reviews (if table exists)
-            if ($this->db->table_exists('review_vendor')) {
-                $this->db->where('vendor_id', $vendor_id);
-                $this->db->delete('review_vendor');
-            }
+            // NOTE: review_vendor table removed in non-payment revision
+            // No need to delete vendor reviews as table no longer exists
 
             // Remove other related data if tables exist
             $related_tables = array('vendor_deliverable', 'favorite_vendor');
@@ -214,6 +234,9 @@ class Admin extends CI_Controller {
 
             // If vendor had a linked user, revert their role to 'user'
             if (!empty($vendor->user_id)) {
+                $this->db->where('user_id', $vendor->user_id);
+                $this->db->update('users', array('peran' => 'user'));
+                
                 $this->db->where('user_id', $vendor->user_id);
                 $this->db->update('user', array('peran' => 'user'));
             }
@@ -315,9 +338,17 @@ class Admin extends CI_Controller {
      * View Customer Details
      */
     public function customer_detail($user_id) {
+        $this->db->select('*, tanggal_terdaftar as tanggal_daftar');
         $this->db->where('user_id', $user_id);
         $this->db->where('peran', 'user');
-        $customer = $this->db->get('user')->row();
+        $customer = $this->db->get('users')->row();
+        
+        if (!$customer) {
+            $this->db->select('*, tanggal_terdaftar as tanggal_daftar');
+            $this->db->where('user_id', $user_id);
+            $this->db->where('peran', 'user');
+            $customer = $this->db->get('user')->row();
+        }
         
         if (!$customer) {
             $this->session->set_flashdata('error', 'Customer tidak ditemukan');

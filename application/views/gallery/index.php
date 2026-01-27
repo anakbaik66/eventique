@@ -8,7 +8,7 @@
 <!-- Search and Filter -->
 <div class="card-glass p-4 mb-4">
     <div class="row">
-        <div class="col-md-4 mb-3">
+        <div class="col-md-6 mb-3">
             <?= form_open('gallery', array('method' => 'get')); ?>
             <div class="input-group">
                 <input type="text" name="search" class="form-control" placeholder="Cari inspirasi..." value="<?= htmlspecialchars($search_query); ?>">
@@ -19,23 +19,13 @@
             <?= form_close(); ?>
         </div>
         <div class="col-md-3 mb-3">
-            <select class="form-select" onchange="filterByCategory(this.value)">
-                <option value="">Semua Kategori</option>
-                <?php foreach ($categories as $cat): ?>
-                    <option value="<?= htmlspecialchars($cat); ?>" <?= ($selected_kategori == $cat) ? 'selected' : ''; ?>>
-                        <?= htmlspecialchars($cat); ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
-        </div>
-        <div class="col-md-3 mb-3">
-            <a href="<?= base_url('gallery/favorites'); ?>" class="btn btn-outline-primary">
+            <a href="<?= base_url('gallery/favorites'); ?>" class="btn btn-outline-primary w-100">
                 <i class="bi bi-heart me-1"></i>Favorit Saya
             </a>
         </div>
-        <div class="col-md-2 mb-3">
+        <div class="col-md-3 mb-3">
             <?php if (in_array($user['peran'], array('vendor', 'admin'))): ?>
-            <a href="<?= base_url('gallery/upload'); ?>" class="btn btn-success">
+            <a href="<?= base_url('gallery/upload'); ?>" class="btn btn-success w-100">
                 <i class="bi bi-plus-circle me-1"></i>Upload
             </a>
             <?php endif; ?>
@@ -78,9 +68,6 @@
                     </div>
                     <div class="gallery-info p-3">
                         <h6 class="gallery-title mb-2"><?= htmlspecialchars($gallery->judul); ?></h6>
-                        <?php if (!empty($gallery->kategori)): ?>
-                            <span class="badge badge-gradient mb-2"><?= htmlspecialchars($gallery->kategori); ?></span>
-                        <?php endif; ?>
                         <?php if (!empty($gallery->deskripsi)): ?>
                             <p class="gallery-desc text-muted small mb-2"><?= htmlspecialchars(substr($gallery->deskripsi, 0, 80)); ?><?= strlen($gallery->deskripsi) > 80 ? '...' : ''; ?></p>
                         <?php endif; ?>
@@ -180,14 +167,6 @@
 <script>
 function filterByCategory(kategori) {
     const url = new URL(window.location);
-    if (kategori) {
-        url.searchParams.set('kategori', kategori);
-    } else {
-        url.searchParams.delete('kategori');
-    }
-    window.location.href = url.toString();
-}
-
 function addToFavorite(galleryId) {
     fetch(BASE_URL + 'gallery/add_favorite/' + galleryId, {
         method: 'POST'

@@ -48,9 +48,6 @@
                     </div>
                     <div class="gallery-info p-3">
                         <h6 class="gallery-title mb-2"><?= htmlspecialchars($gallery->judul); ?></h6>
-                        <?php if (!empty($gallery->kategori)): ?>
-                            <span class="badge badge-gradient mb-2"><?= htmlspecialchars($gallery->kategori); ?></span>
-                        <?php endif; ?>
                         <?php if (!empty($gallery->deskripsi)): ?>
                             <p class="gallery-desc text-muted small mb-2"><?= htmlspecialchars(substr($gallery->deskripsi, 0, 80)); ?><?= strlen($gallery->deskripsi) > 80 ? '...' : ''; ?></p>
                         <?php endif; ?>

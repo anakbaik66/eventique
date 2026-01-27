@@ -10,102 +10,50 @@
         <i class="bi bi-arrow-left me-1"></i>Kembali
     </a>
     <div class="btn-group">
-        <?php if (!empty($approved_requests)): ?>
-        <a href="<?= base_url('budget/auto_generate_from_requests/' . $event->event_id); ?>" class="btn btn-success" title="Auto-generate dari vendor yang disetujui">
-            <i class="bi bi-magic me-1"></i>Auto-fill dari Vendor
-        </a>
-        <?php endif; ?>
         <button class="btn btn-gradient" data-bs-toggle="modal" data-bs-target="#addBudgetModal">
-            <i class="bi bi-plus-circle me-1"></i>Tambah Item
+            <i class="bi bi-plus-circle me-1"></i>Catat Item Biaya
         </button>
         <a href="<?= base_url('budget/export/' . $event->event_id); ?>" class="btn btn-outline-primary">
-            <i class="bi bi-download me-1"></i>Export
+            <i class="bi bi-download me-1"></i>Export Data
         </a>
     </div>
 </div>
 
-<!-- Approved Vendor Requests Info -->
-<?php if (!empty($approved_requests)): ?>
-<div class="card-glass p-4 mb-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h6 class="mb-0"><i class="bi bi-check-circle-fill text-success me-2"></i>Vendor yang Disetujui</h6>
-        <a href="<?= base_url('budget/auto_generate_from_requests/' . $event->event_id); ?>" class="btn btn-success btn-sm">
-            <i class="bi bi-magic me-1"></i>Auto-fill Semua
-        </a>
-    </div>
-    <p class="text-muted mb-3">Vendor berikut telah menyetujui permintaan layanan Anda dan dapat ditambahkan ke budget secara otomatis:</p>
-    
-    <div class="row">
-        <?php foreach ($approved_requests as $request): ?>
-            <div class="col-md-6 mb-3">
-                <div class="approved-request-card p-3">
-                    <div class="d-flex justify-content-between align-items-start mb-2">
-                        <div>
-                            <h6 class="mb-1"><?= htmlspecialchars($request->vendor_name); ?></h6>
-                            <small class="text-muted"><?= htmlspecialchars($request->kategori_layanan); ?></small>
-                        </div>
-                        <span class="badge badge-success-custom">Disetujui</span>
-                    </div>
-                    <div class="mb-2">
-                        <strong><?= htmlspecialchars($request->layanan_diminta); ?></strong>
-                    </div>
-                    <div class="d-flex justify-content-between align-items-center">
-                        <small class="text-muted">
-                            <i class="bi bi-calendar me-1"></i><?= date('d M Y', strtotime($request->tanggal_acara)); ?>
-                        </small>
-                        <strong class="text-primary">Rp <?= number_format($request->budget_estimasi, 0, ',', '.'); ?></strong>
-                    </div>
-                </div>
-            </div>
-        <?php endforeach; ?>
-    </div>
-</div>
-<?php endif; ?>
+
 
 <!-- Budget Summary Cards -->
 <?php if ($budget_summary): ?>
 <div class="row mb-4">
-    <div class="col-md-3 mb-3">
+    <div class="col-md-4 mb-3">
         <div class="stat-card">
             <div class="stat-icon">
                 <i class="bi bi-wallet2"></i>
             </div>
             <div class="stat-info">
                 <h4>Rp <?= number_format($budget_summary['total_anggaran'], 0, ',', '.'); ?></h4>
-                <p>Total Anggaran</p>
+                <p>Target Anggaran</p>
             </div>
         </div>
     </div>
-    <div class="col-md-3 mb-3">
+    <div class="col-md-4 mb-3">
         <div class="stat-card secondary">
             <div class="stat-icon">
                 <i class="bi bi-credit-card"></i>
             </div>
             <div class="stat-info">
                 <h4>Rp <?= number_format($budget_summary['total_terpakai'], 0, ',', '.'); ?></h4>
-                <p>Sudah Terpakai</p>
+                <p>Total Realisasi</p>
             </div>
         </div>
     </div>
-    <div class="col-md-3 mb-3">
+    <div class="col-md-4 mb-3">
         <div class="stat-card" style="background: var(--primary-green-gradient);">
             <div class="stat-icon">
                 <i class="bi bi-piggy-bank"></i>
             </div>
             <div class="stat-info">
                 <h4>Rp <?= number_format($budget_summary['sisa_anggaran'], 0, ',', '.'); ?></h4>
-                <p>Sisa Anggaran</p>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3 mb-3">
-        <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
-            <div class="stat-icon">
-                <i class="bi bi-shop"></i>
-            </div>
-            <div class="stat-info">
-                <h4>Rp <?= number_format($budget_summary['vendor_cost'], 0, ',', '.'); ?></h4>
-                <p>Biaya Vendor</p>
+                <p>Sisa Dana Estimasi</p>
             </div>
         </div>
     </div>
@@ -160,9 +108,6 @@
                     <tr>
                         <th>Kategori</th>
                         <th>Detail</th>
-                        <?php if (!empty($budget_items) && isset($budget_items[0]->vendor_name)): ?>
-                        <th>Vendor</th>
-                        <?php endif; ?>
                         <th>Estimasi</th>
                         <th>Realisasi</th>
                         <th>Selisih</th>
@@ -173,27 +118,14 @@
                     <?php foreach ($budget_items as $item): ?>
                         <tr>
                             <td>
-                                <span class="badge badge-gradient"><?= htmlspecialchars($item->kategori_pengeluaran); ?></span>
+                                <span class="badge badge-gradient"><?= htmlspecialchars($item->kategori); ?></span>
                             </td>
-                            <td><?= htmlspecialchars($item->detail_pengeluaran); ?></td>
-                            <?php if (isset($item->vendor_name)): ?>
-                            <td>
-                                <?php if (!empty($item->vendor_name)): ?>
-                                    <div class="d-flex align-items-center">
-                                        <i class="bi bi-shop me-1 text-primary"></i>
-                                        <span><?= htmlspecialchars($item->vendor_name); ?></span>
-                                    </div>
-                                    <small class="text-muted"><?= htmlspecialchars($item->vendor_kategori); ?></small>
-                                <?php else: ?>
-                                    <span class="text-muted">-</span>
-                                <?php endif; ?>
-                            </td>
-                            <?php endif; ?>
+                            <td><?= htmlspecialchars($item->nama_item); ?></td>
                             <td>Rp <?= number_format($item->estimasi_biaya, 0, ',', '.'); ?></td>
-                            <td>Rp <?= number_format($item->realisasi_biaya, 0, ',', '.'); ?></td>
+                            <td>Rp <?= number_format($item->biaya_aktual, 0, ',', '.'); ?></td>
                             <td>
                                 <?php 
-                                $selisih = $item->realisasi_biaya - $item->estimasi_biaya;
+                                $selisih = $item->biaya_aktual - $item->estimasi_biaya;
                                 $class = $selisih > 0 ? 'text-danger' : ($selisih < 0 ? 'text-success' : 'text-muted');
                                 ?>
                                 <span class="<?= $class; ?>">
@@ -246,21 +178,6 @@
                             <option value="Akomodasi">Akomodasi</option>
                             <option value="Lainnya">Lainnya</option>
                         </select>
-                    </div>
-                    
-                    <div class="mb-3">
-                        <label class="form-label">Vendor</label>
-                        <select name="vendor_id" class="form-select">
-                            <option value="">-- Pilih Vendor (Opsional) --</option>
-                            <?php if (!empty($available_vendors)): ?>
-                                <?php foreach ($available_vendors as $vendor): ?>
-                                    <option value="<?= $vendor->vendor_id; ?>">
-                                        <?= htmlspecialchars($vendor->nama_usaha); ?> - <?= htmlspecialchars($vendor->kategori_layanan); ?>
-                                    </option>
-                                <?php endforeach; ?>
-                            <?php endif; ?>
-                        </select>
-                        <small class="text-muted">Pilih vendor yang bertanggung jawab untuk pengeluaran ini</small>
                     </div>
                     
                     <div class="mb-3">
@@ -317,21 +234,6 @@
                             <option value="Akomodasi">Akomodasi</option>
                             <option value="Lainnya">Lainnya</option>
                         </select>
-                    </div>
-                    
-                    <div class="mb-3">
-                        <label class="form-label">Vendor</label>
-                        <select name="vendor_id" id="edit_vendor_id" class="form-select">
-                            <option value="">-- Pilih Vendor (Opsional) --</option>
-                            <?php if (!empty($available_vendors)): ?>
-                                <?php foreach ($available_vendors as $vendor): ?>
-                                    <option value="<?= $vendor->vendor_id; ?>">
-                                        <?= htmlspecialchars($vendor->nama_usaha); ?> - <?= htmlspecialchars($vendor->kategori_layanan); ?>
-                                    </option>
-                                <?php endforeach; ?>
-                            <?php endif; ?>
-                        </select>
-                        <small class="text-muted">Pilih vendor yang bertanggung jawab untuk pengeluaran ini</small>
                     </div>
                     
                     <div class="mb-3">
@@ -428,11 +330,10 @@ function editBudgetItem(budgetId) {
         if (data.success) {
             // Populate form with existing data
             document.getElementById('edit_budget_id').value = data.data.budget_id;
-            document.getElementById('edit_kategori_pengeluaran').value = data.data.kategori_pengeluaran;
-            document.getElementById('edit_vendor_id').value = data.data.vendor_id || '';
-            document.getElementById('edit_detail_pengeluaran').value = data.data.detail_pengeluaran;
+            document.getElementById('edit_kategori_pengeluaran').value = data.data.kategori;
+            document.getElementById('edit_detail_pengeluaran').value = data.data.nama_item;
             document.getElementById('edit_estimasi_biaya').value = data.data.estimasi_biaya;
-            document.getElementById('edit_realisasi_biaya').value = data.data.realisasi_biaya || '';
+            document.getElementById('edit_realisasi_biaya').value = data.data.biaya_aktual || '';
             
             // Update form action
             document.getElementById('editBudgetForm').action = BASE_URL + 'budget/update_item/' + budgetId;

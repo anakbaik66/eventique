@@ -73,7 +73,7 @@ class Auth extends CI_Controller {
                 $data = array(
                     'nama' => $this->input->post('nama'),
                     'email' => $this->input->post('email'),
-                    'password_hash' => password_hash($this->input->post('password'), PASSWORD_DEFAULT),
+                    'password' => password_hash($this->input->post('password'), PASSWORD_DEFAULT),
                     'peran' => 'user'
                 );
 

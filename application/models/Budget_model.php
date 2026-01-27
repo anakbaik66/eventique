@@ -11,24 +11,11 @@ class Budget_model extends CI_Model {
      * Get budget items by event
      */
     public function get_by_event($event_id) {
-        // Check if vendor_id column exists
-        $columns = $this->db->list_fields('budget');
-        $has_vendor_id = in_array('vendor_id', $columns);
-        
-        if ($has_vendor_id) {
-            // Use JOIN with vendor table if vendor_id exists
-            $this->db->select('b.*, v.nama_usaha as vendor_name, v.kategori_layanan as vendor_kategori');
-            $this->db->from('budget b');
-            $this->db->join('vendor v', 'b.vendor_id = v.vendor_id', 'left');
-            $this->db->where('b.event_id', $event_id);
-            $this->db->order_by('b.budget_id', 'ASC');
-        } else {
-            // Fallback to original query without vendor info
-            $this->db->select('*, NULL as vendor_name, NULL as vendor_kategori');
-            $this->db->from('budget');
-            $this->db->where('event_id', $event_id);
-            $this->db->order_by('budget_id', 'ASC');
-        }
+        // Budget table doesn't have vendor_id according to schema, so we don't join with vendor
+        $this->db->select('budget.*, "" as vendor_name, "" as vendor_kategori');
+        $this->db->from('budget');
+        $this->db->where('event_id', $event_id);
+        $this->db->order_by('budget_id', 'ASC');
         
         return $this->db->get()->result();
     }
@@ -68,8 +55,7 @@ class Budget_model extends CI_Model {
      */
     public function get_by_vendor_request($event_id, $vendor_id, $layanan) {
         $this->db->where('event_id', $event_id);
-        $this->db->where('vendor_id', $vendor_id);
-        $this->db->like('detail_pengeluaran', $layanan);
+        $this->db->like('nama_item', $layanan);
         return $this->db->get('budget')->row();
     }
 
@@ -79,7 +65,7 @@ class Budget_model extends CI_Model {
     public function get_summary($event_id) {
         $this->db->select('
             IFNULL(SUM(estimasi_biaya), 0) as total_estimasi,
-            IFNULL(SUM(realisasi_biaya), 0) as total_realisasi
+            IFNULL(SUM(biaya_aktual), 0) as total_realisasi
         ');
         $this->db->from('budget');
         $this->db->where('event_id', $event_id);
@@ -91,7 +77,7 @@ class Budget_model extends CI_Model {
      */
     public function get_by_category($event_id, $kategori) {
         $this->db->where('event_id', $event_id);
-        $this->db->where('kategori_pengeluaran', $kategori);
+        $this->db->where('kategori', $kategori);
         return $this->db->get('budget')->result();
     }
 
@@ -100,14 +86,14 @@ class Budget_model extends CI_Model {
      */
     public function get_categories_by_event($event_id) {
         $this->db->distinct();
-        $this->db->select('kategori_pengeluaran');
+        $this->db->select('kategori');
         $this->db->from('budget');
         $this->db->where('event_id', $event_id);
-        $this->db->order_by('kategori_pengeluaran', 'ASC');
+        $this->db->order_by('kategori', 'ASC');
         $rows = $this->db->get()->result();
         $cats = array();
         foreach ($rows as $r) {
-            if (!empty($r->kategori_pengeluaran)) $cats[] = $r->kategori_pengeluaran;
+            if (!empty($r->kategori)) $cats[] = $r->kategori;
         }
         return $cats;
     }

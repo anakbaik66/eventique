@@ -19,49 +19,38 @@
 </div>
 <?php endif; ?>
 
-<!-- Statistics Cards -->
+<!-- Statistics Cards - removed request/review stats in non-payment revision -->
 <div class="row mb-4">
-    <div class="col-md-3 mb-3">
+    <div class="col-md-4 mb-3">
         <div class="stat-card">
             <div class="stat-icon">
-                <i class="bi bi-inbox"></i>
+                <i class="bi bi-person-circle"></i>
             </div>
             <div class="stat-info">
-                <h4><?= $request_stats['pending'] ?? 0; ?></h4>
-                <p>Request Menunggu</p>
+                <h4><?= htmlspecialchars($vendor->nama_usaha); ?></h4>
+                <p>Nama Usaha</p>
             </div>
         </div>
     </div>
-    <div class="col-md-3 mb-3">
+    <div class="col-md-4 mb-3">
         <div class="stat-card secondary">
+            <div class="stat-icon">
+                <i class="bi bi-briefcase"></i>
+            </div>
+            <div class="stat-info">
+                <h4><?= htmlspecialchars($vendor->kategori ?? 'N/A'); ?></h4>
+                <p>Kategori Layanan</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="stat-card" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);">
             <div class="stat-icon">
                 <i class="bi bi-check-circle"></i>
             </div>
             <div class="stat-info">
-                <h4><?= $request_stats['approved'] ?? 0; ?></h4>
-                <p>Request Disetujui</p>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3 mb-3">
-        <div class="stat-card" style="background: var(--primary-green-gradient);">
-            <div class="stat-icon">
-                <i class="bi bi-star-fill"></i>
-            </div>
-            <div class="stat-info">
-                <h4><?= $review_stats['avg_rating'] ?? 0; ?></h4>
-                <p>Rating Rata-rata</p>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3 mb-3">
-        <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
-            <div class="stat-icon">
-                <i class="bi bi-chat-quote"></i>
-            </div>
-            <div class="stat-info">
-                <h4><?= $review_stats['total_reviews'] ?? 0; ?></h4>
-                <p>Total Review</p>
+                <h4><?= ucfirst($vendor->status_verifikasi); ?></h4>
+                <p>Status Verifikasi</p>
             </div>
         </div>
     </div>
@@ -71,167 +60,30 @@
 <div class="card-glass p-4 mb-4">
     <h5 class="mb-3"><i class="bi bi-lightning me-2"></i>Aksi Cepat</h5>
     <div class="row">
-        <div class="col-md-3 mb-2">
-            <a href="<?= base_url('vendor_request/vendor_requests'); ?>" class="btn btn-gradient w-100">
-                <i class="bi bi-inbox me-1"></i>Lihat Request
-                <?php if (($request_stats['pending'] ?? 0) > 0): ?>
-                    <span class="badge bg-light text-dark ms-1"><?= $request_stats['pending']; ?></span>
-                <?php endif; ?>
-            </a>
-        </div>
-        <div class="col-md-3 mb-2">
-            <a href="<?= base_url('vendor_dashboard/profile'); ?>" class="btn btn-outline-primary w-100">
+        <div class="col-md-4 mb-2">
+            <a href="<?= base_url('vendor_dashboard/profile'); ?>" class="btn btn-gradient w-100">
                 <i class="bi bi-person-gear me-1"></i>Update Profil
             </a>
         </div>
-        <div class="col-md-3 mb-2">
+        <div class="col-md-4 mb-2">
             <a href="<?= base_url('gallery/upload'); ?>" class="btn btn-outline-success w-100">
-                <i class="bi bi-cloud-upload me-1"></i>Upload Inspirasi
+                <i class="bi bi-cloud-upload me-1"></i>Upload Portfolio
             </a>
         </div>
-        <div class="col-md-3 mb-2">
-            <a href="<?= base_url('review/vendor_reviews'); ?>" class="btn btn-outline-info w-100">
-                <i class="bi bi-star me-1"></i>Lihat Review
+        <div class="col-md-4 mb-2">
+            <a href="<?= base_url('vendor_dashboard/profile'); ?>" class="btn btn-outline-info w-100">
+                <i class="bi bi-info-circle me-1"></i>Lihat Profil Saya
             </a>
         </div>
     </div>
 </div>
 
 <div class="row">
-    <!-- Recent Requests -->
-    <div class="col-md-6 mb-4">
-        <div class="card-glass p-4">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5><i class="bi bi-clock-history me-2"></i>Request Terbaru</h5>
-                <a href="<?= base_url('vendor_request/vendor_requests'); ?>" class="btn btn-sm btn-outline-primary">Lihat Semua</a>
-            </div>
-            
-            <?php if (empty($recent_requests)): ?>
-                <div class="text-center py-4">
-                    <i class="bi bi-inbox" style="font-size: 3rem; opacity: 0.3;"></i>
-                    <p class="text-muted mt-2">Belum ada request masuk</p>
-                </div>
-            <?php else: ?>
-                <div class="request-list">
-                    <?php foreach ($recent_requests as $request): ?>
-                        <div class="request-item p-3 mb-2">
-                            <div class="d-flex justify-content-between align-items-start">
-                                <div>
-                                    <h6 class="mb-1"><?= htmlspecialchars($request->customer_name); ?></h6>
-                                    <p class="mb-1 text-muted"><?= htmlspecialchars($request->layanan_diminta); ?></p>
-                                    <small class="text-muted">Rp <?= number_format($request->budget_estimasi, 0, ',', '.'); ?></small>
-                                </div>
-                                <div class="text-end">
-                                    <?php
-                                    $status_classes = array(
-                                        'menunggu' => 'badge-warning-custom',
-                                        'disetujui' => 'badge-success-custom',
-                                        'ditolak' => 'badge-danger',
-                                        'selesai' => 'badge-gradient'
-                                    );
-                                    $class = isset($status_classes[$request->status_request]) ? $status_classes[$request->status_request] : 'badge-secondary';
-                                    ?>
-                                    <span class="badge <?= $class; ?> mb-1"><?= ucfirst($request->status_request); ?></span>
-                                    <br><small class="text-muted"><?= date('d M', strtotime($request->tanggal_request)); ?></small>
-                                </div>
-                            </div>
-                        </div>
-                    <?php endforeach; ?>
-                </div>
-            <?php endif; ?>
-        </div>
-    </div>
-
-    <!-- Recent Reviews -->
-    <div class="col-md-6 mb-4">
-        <div class="card-glass p-4">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5><i class="bi bi-star-fill me-2"></i>Review Terbaru</h5>
-                <a href="<?= base_url('review/vendor_reviews'); ?>" class="btn btn-sm btn-outline-primary">Lihat Semua</a>
-            </div>
-            
-            <?php if (empty($recent_reviews)): ?>
-                <div class="text-center py-4">
-                    <i class="bi bi-star" style="font-size: 3rem; opacity: 0.3;"></i>
-                    <p class="text-muted mt-2">Belum ada review</p>
-                </div>
-            <?php else: ?>
-                <div class="review-list">
-                    <?php foreach ($recent_reviews as $review): ?>
-                        <div class="review-item p-3 mb-2">
-                            <div class="d-flex justify-content-between align-items-start mb-2">
-                                <h6 class="mb-0"><?= htmlspecialchars($review->customer_name); ?></h6>
-                                <div class="rating-display">
-                                    <?php for ($i = 1; $i <= 5; $i++): ?>
-                                        <i class="bi bi-star<?= $i <= $review->rating ? '-fill' : ''; ?>" style="color: #ffc107; font-size: 0.8rem;"></i>
-                                    <?php endfor; ?>
-                                </div>
-                            </div>
-                            <p class="mb-1 text-muted small"><?= htmlspecialchars(substr($review->komentar, 0, 80)); ?><?= strlen($review->komentar) > 80 ? '...' : ''; ?></p>
-                            <small class="text-muted"><?= date('d M Y', strtotime($review->tanggal_review)); ?></small>
-                        </div>
-                    <?php endforeach; ?>
-                </div>
-            <?php endif; ?>
-        </div>
-    </div>
+    <!-- Recent Requests section removed - Non-payment revision -->
+    <!-- Recent Reviews section removed - Non-payment revision -->
 </div>
 
-<!-- Assigned Events -->
-<?php if (!empty($assigned_events)): ?>
-<div class="card-glass p-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h5><i class="bi bi-calendar-check me-2"></i>Event yang Ditugaskan</h5>
-        <a href="<?= base_url('vendor/orders'); ?>" class="btn btn-sm btn-outline-primary">Lihat Semua</a>
-    </div>
-    
-    <div class="table-responsive">
-        <table class="table table-custom">
-            <thead>
-                <tr>
-                    <th>Event</th>
-                    <th>Tanggal</th>
-                    <th>Peran</th>
-                    <th>Status</th>
-                    <th>Anggaran</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php foreach ($assigned_events as $event): ?>
-                    <tr>
-                        <td>
-                            <strong><?= htmlspecialchars($event->nama_event); ?></strong>
-                            <?php if (!empty($event->lokasi_event)): ?>
-                                <br><small class="text-muted"><?= htmlspecialchars($event->lokasi_event); ?></small>
-                            <?php endif; ?>
-                        </td>
-                        <td><?= date('d M Y', strtotime($event->tanggal_event)); ?></td>
-                        <td>
-                            <?php if (!empty($event->peran_vendor)): ?>
-                                <span class="badge badge-gradient"><?= htmlspecialchars($event->peran_vendor); ?></span>
-                            <?php else: ?>
-                                <span class="text-muted">-</span>
-                            <?php endif; ?>
-                        </td>
-                        <td>
-                            <?php
-                            $status_classes = array(
-                                'draft' => 'badge-warning-custom',
-                                'aktif' => 'badge-gradient',
-                                'selesai' => 'badge-success-custom'
-                            );
-                            $class = isset($status_classes[$event->status_event]) ? $status_classes[$event->status_event] : 'badge-gradient';
-                            ?>
-                            <span class="badge <?= $class; ?>"><?= ucfirst($event->status_event); ?></span>
-                        </td>
-                        <td>Rp <?= number_format($event->total_anggaran, 0, ',', '.'); ?></td>
-                    </tr>
-                <?php endforeach; ?>
-            </tbody>
-        </table>
-    </div>
-</div>
-<?php endif; ?>
+<!-- Assigned Events section removed - Non-payment revision (vendor no longer manages events) -->
 
 <style>
 .stat-card {

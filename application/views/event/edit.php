@@ -19,10 +19,14 @@
     <?= form_open('event/update/' . $event->event_id); ?>
         <div class="row">
             <div class="col-md-6 mb-3">
-                <label class="form-label">Nama Event <span class="text-danger">*</span></label>
-                <input type="text" name="nama_event" class="form-control" 
-                       value="<?= htmlspecialchars($event->nama_event); ?>" 
-                       placeholder="Masukkan nama event" required>
+                <label class="form-label">Jenis Event <span class="text-danger">*</span></label>
+                <select name="nama_event" class="form-select" required>
+                    <option value="">-- Pilih Jenis Event --</option>
+                    <option value="Ulang Tahun" <?= $event->nama_event == 'Ulang Tahun' ? 'selected' : ''; ?>>Ulang Tahun</option>
+                    <option value="Lamaran" <?= $event->nama_event == 'Lamaran' ? 'selected' : ''; ?>>Lamaran</option>
+                    <option value="Bridal Shower" <?= $event->nama_event == 'Bridal Shower' ? 'selected' : ''; ?>>Bridal Shower</option>
+                    <option value="Gathering (Kecil)" <?= $event->nama_event == 'Gathering (Kecil)' ? 'selected' : ''; ?>>Gathering (Kecil)</option>
+                </select>
             </div>
             
             <div class="col-md-6 mb-3">

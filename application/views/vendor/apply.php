@@ -44,28 +44,29 @@
                        value="<?= isset($existing) && $existing ? htmlspecialchars($existing->nama_usaha) : ''; ?>" required>
             </div>
             <div class="col-md-6 mb-3">
-                <label class="form-label">Kategori Layanan <span class="text-danger">*</span></label>
-                <select name="kategori_layanan" class="form-select" required>
+                <label class="form-label">Kategori <span class="text-danger">*</span></label>
+                <select name="kategori" class="form-select" required>
                     <option value="">Pilih Kategori</option>
-                    <option value="Fotografi" <?= (isset($existing) && $existing && $existing->kategori_layanan == 'Fotografi') ? 'selected' : ''; ?>>Fotografi</option>
-                    <option value="Videografi" <?= (isset($existing) && $existing && $existing->kategori_layanan == 'Videografi') ? 'selected' : ''; ?>>Videografi</option>
-                    <option value="Dekorasi" <?= (isset($existing) && $existing && $existing->kategori_layanan == 'Dekorasi') ? 'selected' : ''; ?>>Dekorasi</option>
-                    <option value="Catering" <?= (isset($existing) && $existing && $existing->kategori_layanan == 'Catering') ? 'selected' : ''; ?>>Catering</option>
-                    <option value="Entertainment" <?= (isset($existing) && $existing && $existing->kategori_layanan == 'Entertainment') ? 'selected' : ''; ?>>Entertainment</option>
-                    <option value="Wedding Organizer" <?= (isset($existing) && $existing && $existing->kategori_layanan == 'Wedding Organizer') ? 'selected' : ''; ?>>Wedding Organizer</option>
-                    <option value="Sound System" <?= (isset($existing) && $existing && $existing->kategori_layanan == 'Sound System') ? 'selected' : ''; ?>>Sound System</option>
-                    <option value="Lainnya" <?= (isset($existing) && $existing && $existing->kategori_layanan == 'Lainnya') ? 'selected' : ''; ?>>Lainnya</option>
+                    <option value="Dekorasi" <?= (isset($existing) && $existing && $existing->kategori == 'Dekorasi') ? 'selected' : ''; ?>>Dekorasi</option>
+                    <option value="Fotografi" <?= (isset($existing) && $existing && $existing->kategori == 'Fotografi') ? 'selected' : ''; ?>>Fotografi</option>
+                    <option value="MC" <?= (isset($existing) && $existing && $existing->kategori == 'MC') ? 'selected' : ''; ?>>MC acara kecil</option>
+                    <option value="Catering" <?= (isset($existing) && $existing && $existing->kategori == 'Catering') ? 'selected' : ''; ?>>Catering ringan</option>
                 </select>
             </div>
             <div class="col-md-6 mb-3">
-                <label class="form-label">Harga Minimal (Rp)</label>
-                <input type="number" name="harga_minimal" class="form-control" min="0"
-                       value="<?= isset($existing) && $existing ? $existing->harga_minimal : ''; ?>">
+                <label class="form-label">No HP <span class="text-danger">*</span></label>
+                <input type="text" name="no_hp" class="form-control" placeholder="08xxxxxxxxxx"
+                       value="<?= isset($existing) && $existing ? htmlspecialchars($existing->no_hp) : ''; ?>" required>
             </div>
             <div class="col-md-6 mb-3">
-                <label class="form-label">Kontak <span class="text-danger">*</span></label>
-                <input type="text" name="kontak" class="form-control" placeholder="08xxxxxxxxxx"
-                       value="<?= isset($existing) && $existing ? htmlspecialchars($existing->kontak) : ''; ?>" required>
+                <label class="form-label">No WhatsApp</label>
+                <input type="text" name="no_whatsapp" class="form-control" placeholder="08xxxxxxxxxx"
+                       value="<?= isset($existing) && $existing ? htmlspecialchars($existing->no_whatsapp) : ''; ?>">
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Email</label>
+                <input type="email" name="email" class="form-control" placeholder="email@vendor.com"
+                       value="<?= isset($existing) && $existing ? htmlspecialchars($existing->email) : ''; ?>">
             </div>
             <div class="col-md-12 mb-3">
                 <label class="form-label">Alamat</label>
@@ -110,7 +111,7 @@
         </li>
         <li>
             <i class="bi bi-check-circle text-success me-2"></i>
-            Setelah disetujui, Anda dapat mulai menerima pesanan dari customer
+            Setelah disetujui, profile dan portofolio Anda dapat dilihat oleh customer sebagai referensi perencanaan
         </li>
     </ul>
 </div>

@@ -1,78 +1,64 @@
-# Eventique - Event Management System
-# CodeIgniter .gitignore
-
-.DS_Store
-
-# CodeIgniter cache and logs
-application/cache/*
-!application/cache/index.html
-!application/cache/.htaccess
-
+# CodeIgniter
 application/logs/*
 !application/logs/index.html
 !application/logs/.htaccess
 
-!application/*/.htaccess
+application/cache/*
+!application/cache/index.html
+!application/cache/.htaccess
 
-# User uploads (uncomment if you don't want to include uploads)
-# uploads/*
-# !uploads/index.html
-# !uploads/.htaccess
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
 
 # Environment files
 .env
-*.env
+.env.local
+.env.production
 
-# Composer
-composer.lock
-/vendor/
-
-# Database backups
+# Database
 *.sql.backup
 *.sql.bak
 
-# IDE Files
-.vscode/
-.idea/*
-/nbproject/
-*.sublime-workspace
-*.sublime-project
-
-## Sublime Text cache files
-*.tmlanguage.cache
-*.tmPreferences.cache
-*.stTheme.cache
-
-# OS Files
-.DS_Store
-Thumbs.db
+# Uploads (keep structure, ignore content)
+uploads/*
+!uploads/gallery/
+!uploads/vendor/
+uploads/gallery/*
+!uploads/gallery/placeholder.txt
+uploads/vendor/*
+!uploads/vendor/.gitkeep
 
 # Temporary files
 *.tmp
 *.temp
+temp/
+tmp/
+
+# Logs
 *.log
+logs/
 
-# Test files
-/tests/tests/
-/tests/results/
-tests/mocks/database/ci_test.sqlite
-
-# User guide build files
-user_guide_src/build/*
-user_guide_src/cilexer/build/*
-user_guide_src/cilexer/dist/*
-user_guide_src/cilexer/pycilexer.egg-info/*
-
-# Node modules (if any)
+# Dependencies
+vendor/
 node_modules/
-# Setup and temporary files (not needed in repository)
-*.bat
-*.ps1
-*_GUIDE.md
-*_SETUP.md
-test_*.html
-pending.html
-QUICK_*.md
-EASY_*.bat
-install_*.ps1
-setup_*.bat
+
+# Build files
+dist/
+build/
+
+# Config files with sensitive data
+application/config/database.php.production
+application/config/config.php.production

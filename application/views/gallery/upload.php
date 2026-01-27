@@ -22,27 +22,7 @@
                 </div>
 
                 <div class="row">
-                    <div class="col-md-6 mb-3">
-                        <label class="form-label">Kategori <span class="text-danger">*</span></label>
-                        <select name="kategori" class="form-select" required>
-                            <option value="">-- Pilih Kategori --</option>
-                            <option value="Wedding">Wedding</option>
-                            <option value="Birthday">Birthday</option>
-                            <option value="Corporate">Corporate</option>
-                            <option value="Graduation">Graduation</option>
-                            <option value="Anniversary">Anniversary</option>
-                            <option value="Baby Shower">Baby Shower</option>
-                            <option value="Engagement">Engagement</option>
-                            <option value="Outdoor">Outdoor</option>
-                            <option value="Indoor">Indoor</option>
-                            <option value="Minimalist">Minimalist</option>
-                            <option value="Elegant">Elegant</option>
-                            <option value="Rustic">Rustic</option>
-                            <option value="Modern">Modern</option>
-                            <option value="Traditional">Traditional</option>
-                        </select>
-                    </div>
-                    <div class="col-md-6 mb-3">
+                    <div class="col-md-12 mb-3">
                         <label class="form-label">Gambar Inspirasi <span class="text-danger">*</span></label>
                         <input type="file" name="gambar" class="form-control" accept="image/*" required>
                         <small class="text-muted">Format: JPG, PNG, GIF. Maksimal 5MB</small>
@@ -153,17 +133,10 @@ document.querySelector('input[name="gambar"]').addEventListener('change', functi
 // Form validation
 document.querySelector('form').addEventListener('submit', function(e) {
     const judul = document.querySelector('input[name="judul"]').value.trim();
-    const kategori = document.querySelector('select[name="kategori"]').value;
     const gambar = document.querySelector('input[name="gambar"]').files[0];
     
     if (!judul) {
         alert('Judul inspirasi harus diisi');
-        e.preventDefault();
-        return;
-    }
-    
-    if (!kategori) {
-        alert('Kategori harus dipilih');
         e.preventDefault();
         return;
     }

@@ -14,21 +14,15 @@ class Gallery extends CI_Controller {
      * Gallery index - Browse inspirations
      */
     public function index() {
-        $kategori = $this->input->get('kategori');
         $search = $this->input->get('search');
         
-        // Get gallery items with filters
-        $galleries = $this->Gallery_model->get_approved($kategori, $search);
-        
-        // Get categories for filter
-        $categories = $this->Gallery_model->get_categories();
+        // Get gallery items with search filter (no category filter - non-payment platform)
+        $galleries = $this->Gallery_model->get_approved(null, $search);
         
         $data = array(
             'title' => 'Gallery Inspirasi - Eventique',
             'user' => get_user_data(),
             'galleries' => $galleries,
-            'categories' => $categories,
-            'selected_kategori' => $kategori,
             'search_query' => $search
         );
         

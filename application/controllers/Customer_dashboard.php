@@ -17,8 +17,6 @@ class Customer_dashboard extends CI_Controller {
         
         $this->load->model('Event_model');
         $this->load->model('Checklist_model');
-        $this->load->model('Vendor_request_model');
-        $this->load->model('Review_model');
     }
 
     /**
@@ -48,16 +46,7 @@ class Customer_dashboard extends CI_Controller {
             $total_checklist_done += $progress['done'];
         }
 
-        // Get vendor request stats
-        $request_stats = $this->Vendor_request_model->get_customer_stats($user_id);
-        
-        // Get recent vendor requests
-        $recent_requests = $this->Vendor_request_model->get_by_customer($user_id);
-        $recent_requests = array_slice($recent_requests, 0, 5); // Latest 5 requests
-        
-        // Get recent reviews
-        $recent_reviews = $this->Review_model->get_by_customer($user_id);
-        $recent_reviews = array_slice($recent_reviews, 0, 3); // Latest 3 reviews
+        // Vendor request and review systems removed in non-payment revision
         
         $data = array(
             'title' => 'Dashboard Customer - Eventique',
@@ -68,10 +57,7 @@ class Customer_dashboard extends CI_Controller {
                 'upcoming_events' => $upcoming_events,
                 'total_checklist' => $total_checklist,
                 'total_checklist_done' => $total_checklist_done
-            ),
-            'request_stats' => $request_stats,
-            'recent_requests' => $recent_requests,
-            'recent_reviews' => $recent_reviews
+            )
         );
         
         $this->load->view('templates/header', $data);
@@ -144,8 +130,7 @@ class Customer_dashboard extends CI_Controller {
             $total_budget += $event->total_anggaran;
         }
         
-        // Get vendor request statistics
-        $request_stats = $this->Vendor_request_model->get_customer_stats($user_id);
+        // Vendor request system removed in non-payment revision
         
         // Get monthly event trends (last 6 months)
         $monthly_events = array();
@@ -164,7 +149,6 @@ class Customer_dashboard extends CI_Controller {
             'title' => 'Analytics Customer - Eventique',
             'user' => get_user_data(),
             'event_stats' => $event_stats,
-            'request_stats' => $request_stats,
             'total_budget' => $total_budget,
             'monthly_events' => $monthly_events
         );
